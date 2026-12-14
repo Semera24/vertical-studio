@@ -56,14 +56,17 @@ export function fitText(text: string, spec: TextFitSpec, measure: Measure): Text
   const clean = text.replace(/\s+/g, ' ').trim();
   if (clean.length === 0) return EMPTY(spec);
 
-  if (spec.wordSplit && spec.overflow === 'truncate') {
-    return fitBlock(clean, spec.width, spec.maxLines, spec.maxPx, spec.minPx, measure);
-  }
-
   // 1. Normal range: shrink in 2 px steps, whole words only.
   for (let px = spec.maxPx; px >= spec.minPx; px -= 2) {
     const lines = wholeWords(clean, spec, px, measure);
     if (lines) return { lines, fontPx: px, shrunk: px < spec.maxPx, truncated: false, brokenWords: [] };
+  }
+
+  // Captions (wordSplit + truncate). Decision 2026-12-15 (docs/questions.md #5):
+  // shrink to the minimum size first; only then may a word break between
+  // characters, as a last resort, and text past the last line ends with "…".
+  if (spec.wordSplit && spec.overflow === 'truncate') {
+    return fitBlock(clean, spec.width, spec.maxLines, spec.minPx, spec.minPx, measure);
   }
 
   // 2. 'shrink': go below minPx, 1 px at a time, so no character is lost.

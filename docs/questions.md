@@ -2,85 +2,58 @@
 
 Each question has my recommended answer. Where the code had to choose, it uses
 the safe choice described here, marked in the code and in docs/status.md.
-Listed by priority: the first ones affect the most work.
+Listed by priority: the first ones affect the most work. Questions 1–5 were
+answered on 2026-12-15; their answers are recorded under each one.
 
-## 1. Safe-zone numbers (Q2)
+## 1. Safe-zone numbers (Q2) — ANSWERED 2026-12-15
 
-Why it matters: Every template and every caption depends on these.
+Answer: use the **universal** safe zone by default.
 
-Question: what are the real TikTok, Reels and Shorts interface areas at
-1080x1920?
+Done in Q10: `src/engine/safe-zones.ts` holds named presets as data (universal,
+tiktok, reels, shorts, messaging), recorded as third-party measurements of
+platform templates, not official pixel values, dated 2026-12-15. cafe-promo-01
+and every caption style use "universal" (top 288, bottom 672, left 120, right
+192). Still worth doing once: requirements test T4 (upload a grid video and
+screenshot it on a phone) to confirm the numbers.
 
-Chosen: placeholder margins in `src/engine/safe-zones.ts`, marked UNVERIFIED
-(`SAFE_ZONES_VERIFIED = false`): TikTok top 160 / bottom 480 / left 60 / right
-140; Reels 220 / 420 / 60 / 120; Shorts 160 / 400 / 60 / 140. Templates use the
-combined (largest) margins. Recommended: requirements test T4 — upload a grid
-test video to each platform, screenshot on a phone, and replace the numbers.
+## 2. Ducking threshold, lookahead and hold (Q1, Q6) — ANSWERED 2026-12-15
 
-## 2. Ducking threshold, lookahead and hold (Q1, Q6)
+Answer: ducking settings are **tuned by ear, within 10 to 14 dB** of depth.
 
-Why it matters: Audible in every video with a voice-over.
+The code keeps its starting values (`DEFAULT_DUCKING` in
+`src/media/audio-ducking.ts`: 12 dB depth, -40 dBFS threshold, 50 ms lookahead,
+200 ms hold) and the mix plan already rejects a depth outside 10–14 dB. A human
+adjusts the values by listening to real voice-overs; noisy recordings are the
+case to listen for.
 
-Question: what counts as "voice is active"? The task fixes the depth (12 dB),
-window (50 ms), attack (~50 ms) and release (~300 ms) but not the threshold.
+## 3. Manifest field names that differ from the requirements example (Q3) — ANSWERED 2026-12-15
 
-Recommended: threshold -40 dBFS window RMS, 50 ms lookahead (the export is
-offline, so the music is already down when the first word starts) and 200 ms
-hold to bridge gaps between words so the music does not pump. Code:
-`DEFAULT_DUCKING` in `src/media/audio-ducking.ts`. Needs listening tests on real
-phone voice-overs with room noise: noisy recordings may sit above -40 dBFS all
-the time, which would keep the music ducked for the whole video.
+Answer: **the code's manifest schema is the source of truth.**
 
-## 3. Manifest field names that differ from the requirements example (Q3)
+`src/templates/manifest.ts` defines the format. docs/manifest.md is generated
+from it (`npm run docs:manifest`) and a test fails when it is stale. Where
+docs/requirements.md shows a different example (`music.default`, `example`
+instead of a default value, the `transition` field), the schema wins.
 
-Why it matters: All future templates follow this format.
+## 4. Manifest: text slots measured, not counted (Q3) — ANSWERED 2026-12-15
 
-- `music.default` is `null` for cafe-promo-01 because there is no music library
-  yet (Q6/B8). The example's `"warm-01.mp3"` would point at a missing file.
-- Text slots have `example` (sample text) instead of a default value. An empty
-  slot must hide its element, so a default would never be shown.
-- `transition` (family + duration) is a new top-level field so the editor can
-  swap the family from a dropdown (requirements, "Motion library").
+Answer: **text limits are set by measured width and line count.**
 
-Recommended: accept these. Update docs/requirements.md if you agree.
+Every text slot has a required `fit` box `{ width, maxLines, maxPx, minPx,
+wordSplit, overflow }`. `maxChars` is only a hint for the form's counter.
 
-## 4. Manifest: text slots measured, not counted (Q3)
+## 5. Captions and headlines: long words and line breaks (Q5) — ANSWERED 2026-12-15
 
-Why it matters: All future templates follow this rule.
+Answer: **headlines shrink and never split a word; captions shrink to a minimum
+size, then may break between characters as a last resort.**
 
-Question: the requirements example limits text by `maxChars`. The task asks for
-a measured width and a line count.
-
-Chosen: every text slot has a required `fit` box `{ width, maxLines, maxPx,
-minPx, wordSplit, overflow }`. `maxChars` stays as an optional hint for the
-form's counter only. `overflow: "shrink"` (phone, price) keeps shrinking below
-`minPx`, down to 12 px, and never drops characters. `"truncate"` (headline) ends
-with "…" at a word boundary. Headlines never split a word. A single word that is
-too wide shrinks the font instead. Recommended: keep this.
-
-## 5. Captions: placement, long words, line breaks, 32 characters (Q5)
-
-Why it matters: The feature clients notice most.
-
-Chosen:
-- All five styles sit at the bottom of the combined safe zone. The bottom of the
-  caption block is 24 px above the bottom UI zone. Width is the safe width minus
-  40 px on each side.
-- A caption word wider than the line is split between characters. This is the
-  S4 choice, and it applies to captions only; headlines never split.
-- Text beyond 2 lines is cut at the minimum size with "…", and the validator
-  warns first.
-- "About 32 characters per line" is a validator warning, not a hard limit. Line
-  breaks follow the measured width.
-- Line breaks the operator types are kept in the track and in SRT, but the
-  renderer re-wraps by width.
-- Editing a cue's text keeps its times (C2). Provider word timings are dropped
-  on a text or time edit and are re-derived by grapheme count.
-- Keyboard timing: a cue lasts until the next tap, at most 7 s. The last cue
-  lasts 3 s or until the clip ends.
-
-Recommended: test with the operator on 5 real Amharic clips (the caption
-acceptance test) and adjust.
+Done in Q12 (`fitText` in `src/engine/text/fit.ts`, tests in
+`tests/text-fit-rules.test.ts`). Before Q12, captions broke a too-wide word at
+full size; now they first shrink down to the style's minimum size and break a
+word only if it still does not fit. The other caption choices stay as they
+were: bottom of the safe zone, at most 2 lines with "…" at the minimum size,
+"about 32 characters per line" as a validator warning only. Still worth doing:
+the caption acceptance test on 5 real Amharic clips.
 
 ## 6. cafe-promo-01 timing and empty clips (Q3)
 

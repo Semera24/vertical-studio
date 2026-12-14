@@ -1,8 +1,8 @@
 # Status
 
-**Resume from:** Q12 (docs) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
+**Resume from:** Q13 (S2 findings and decision gate) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
 
-`npm run check`: 12 test files, **217 tests, all passing**. `npm run build` passes.
+`npm run check`: 15 test files, **240 tests, all passing**. `npm run build` passed at Q8.
 Everything was run on Windows 11 in the Claude desktop app's built-in browser
 (Chromium 156) and Node 26. **Nothing has been run on the Mac yet.**
 
@@ -23,13 +23,14 @@ Everything was run on Windows 11 in the Claude desktop app's built-in browser
 | Q9 final status and questions | done | — | Read docs/questions.md and answer in order |
 | Q10 safe-zone presets | done | 10 (`safe-zones`) + 3 rewritten (`engine`) | The presets are third-party measurements, not official values: still upload a test video (T4) and look on a phone |
 | Q11 review notes + word-timing fallback | done | 5 (`captions`) | — |
+| Q12 manifest docs + answered questions | done | 4 (`manifest-doc`) + 4 (`text-fit-rules`) | Read docs/manifest.md once for wording; listen to ducking (10–14 dB) on real voice-overs; caption acceptance test with real Amharic clips |
 
 ## Unverified assumptions in the code
 
 Each of these is marked where it lives. None has been checked against reality.
 
-1. **Safe-zone margins** (`src/engine/safe-zones.ts`, `SAFE_ZONES_VERIFIED = false`). These are guesses for TikTok, Reels and Shorts. Every template and every caption position uses them.
-2. **Ducking threshold −40 dBFS, 50 ms lookahead, 200 ms hold** (`DEFAULT_DUCKING` in `src/media/audio-ducking.ts`). Only tested with generated tones, never with a real phone voice-over in a noisy room.
+1. **Safe-zone presets** (`src/engine/safe-zones.ts`, `SAFE_ZONE_SOURCE`). Third-party measurements of platform templates, recorded 2026-12-15, not official values. The universal preset is the default for every template and caption (decision 2026-12-15); not yet checked by uploading a test video (T4).
+2. **Ducking threshold −40 dBFS, 50 ms lookahead, 200 ms hold** (`DEFAULT_DUCKING` in `src/media/audio-ducking.ts`). Decision 2026-12-15: tuned by ear within 10–14 dB. Only tested with generated tones, never with a real phone voice-over in a noisy room.
 3. **A text measure that matches the browser.** Layout tests use a fake fixed-width font. Real widths were seen only by eye in Chromium on Windows. Line breaks on the Mac may differ (the S4 comparison is still open).
 4. **AAC sync.** +0.1 ms was measured on this machine only. The Mac's AAC encoder may add a different priming delay; the S3 test mode measures it.
 5. **Synthetic media only.** No real phone clip, photo, logo or voice recording has gone through any of this code. Template media are fakes or generated pictures.

@@ -6,96 +6,112 @@
 import * as z from 'zod';
 import { TRANSITION_IDS } from '../motion/transitions';
 
-const slotKey = z.string().regex(/^[a-z][a-zA-Z0-9]*$/, 'slot keys are camelCase letters and digits');
+const slotKey = z
+  .string()
+  .regex(/^[a-z][a-zA-Z0-9]*$/, 'slot keys are camelCase letters and digits')
+  .describe('Unique name of the slot inside this template; the scene reads inputs by this key.');
 const hexColour = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'colours are #rrggbb');
 
 export const CAPTION_STYLES = ['plain', 'bold-bottom', 'word-highlight', 'boxed', 'karaoke'] as const;
 
 const mediaSlot = z.strictObject({
   key: slotKey,
-  type: z.literal('media'),
-  label: z.string().min(1).optional(),
-  accepts: z.array(z.enum(['video', 'image'])).min(1),
+  type: z.literal('media').describe('A video clip or photo slot.'),
+  label: z.string().min(1).optional().describe('Name shown in the editor form; the key is used when missing.'),
+  accepts: z.array(z.enum(['video', 'image'])).min(1).describe('Which media kinds the slot takes.'),
   /** Longest part of a video clip used, in seconds. */
-  maxDuration: z.number().positive().optional(),
-  required: z.boolean().default(false),
+  maxDuration: z.number().positive().optional().describe('Longest part of a video clip used, in seconds.'),
+  required: z.boolean().default(false).describe('Export is blocked while a required slot is empty.'),
 });
 
 const imageSlot = z.strictObject({
   key: slotKey,
-  type: z.literal('image'),
-  label: z.string().min(1).optional(),
-  required: z.boolean().default(false),
+  type: z.literal('image').describe('A still image slot, such as a logo.'),
+  label: z.string().min(1).optional().describe('Name shown in the editor form; the key is used when missing.'),
+  required: z.boolean().default(false).describe('Export is blocked while a required slot is empty.'),
 });
 
 const textFit = z
   .strictObject({
     /** Box width in pixels at 1080x1920. */
-    width: z.number().int().min(40).max(1080),
-    maxLines: z.number().int().min(1).max(6),
-    maxPx: z.number().int().min(12).max(400),
-    minPx: z.number().int().min(12).max(400),
+    width: z.number().int().min(40).max(1080).describe('Box width in pixels at 1080x1920.'),
+    maxLines: z.number().int().min(1).max(6).describe('Most lines the text may use.'),
+    maxPx: z.number().int().min(12).max(400).describe('Largest font size in pixels; text starts here.'),
+    minPx: z.number().int().min(12).max(400).describe('Smallest font size the text shrinks to; must not exceed maxPx.'),
     /** Allow a word wider than the box to be split between characters. */
-    wordSplit: z.boolean().default(false),
+    wordSplit: z.boolean().default(false).describe('Allow a word wider than the box to be split between characters.'),
     /** 'truncate' ends with "…"; 'shrink' never drops characters (phone, price). */
-    overflow: z.enum(['truncate', 'shrink']).default('truncate'),
+    overflow: z
+      .enum(['truncate', 'shrink'])
+      .default('truncate')
+      .describe('"truncate" ends with "…" at minPx; "shrink" keeps shrinking and never drops characters.'),
   })
   .refine((f) => f.minPx <= f.maxPx, { message: 'minPx must not be larger than maxPx' });
 
 const textSlot = z.strictObject({
   key: slotKey,
-  type: z.literal('text'),
-  label: z.string().min(1).optional(),
-  lang: z.array(z.enum(['am', 'en'])).min(1).default(['am', 'en']),
-  pattern: z.enum(['phone']).optional(),
+  type: z.literal('text').describe('A text slot, fitted into a measured box.'),
+  label: z.string().min(1).optional().describe('Name shown in the editor form; the key is used when missing.'),
+  lang: z.array(z.enum(['am', 'en'])).min(1).default(['am', 'en']).describe('Languages the slot is tested with.'),
+  pattern: z.enum(['phone']).optional().describe('Input check applied by the form.'),
   /** Soft hint for the form only. The real limit is `fit`. */
-  maxChars: z.number().int().positive().optional(),
-  fit: textFit,
+  maxChars: z.number().int().positive().optional().describe('Soft hint for the form counter only; the real limit is fit.'),
+  fit: textFit.describe('The measured box the text must fit in.'),
   /** Sample text for previews and tests. Never drawn when the slot is empty. */
-  example: z.string().optional(),
-  required: z.boolean().default(false),
+  example: z.string().optional().describe('Sample text for previews and tests; never drawn when the slot is empty.'),
+  required: z.boolean().default(false).describe('Export is blocked while a required slot is empty.'),
 });
 
 export const slotSchema = z.discriminatedUnion('type', [mediaSlot, imageSlot, textSlot]);
 
 export const manifestSchema = z
   .strictObject({
-    id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'ids are lowercase words joined by "-"'),
-    name: z.string().min(1),
-    tags: z.array(z.string().min(1)).default([]),
-    format: z.strictObject({
-      width: z.literal(1080),
-      height: z.literal(1920),
-      fps: z.literal(30),
-      /** Seconds. */
-      duration: z.number().positive().max(180),
-    }),
-    slots: z.array(slotSchema).min(1),
-    theme: z.strictObject({
-      primary: hexColour,
-      secondary: hexColour.optional(),
-      font: z.string().min(1),
-    }),
+    id: z
+      .string()
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'ids are lowercase words joined by "-"')
+      .describe('Template id, also its folder name.'),
+    name: z.string().min(1).describe('Name shown in the gallery.'),
+    tags: z.array(z.string().min(1)).default([]).describe('Use-case tags for the gallery filter.'),
+    format: z
+      .strictObject({
+        width: z.literal(1080).describe('Output width in pixels.'),
+        height: z.literal(1920).describe('Output height in pixels.'),
+        fps: z.literal(30).describe('Frames per second.'),
+        /** Seconds. */
+        duration: z.number().positive().max(180).describe('Video length in seconds.'),
+      })
+      .describe('Output format; only 1080x1920 at 30 fps is allowed.'),
+    slots: z.array(slotSchema).min(1).describe('What the operator fills in; keys must be unique.'),
+    theme: z
+      .strictObject({
+        primary: hexColour.describe('Main brand colour, #rrggbb.'),
+        secondary: hexColour.optional().describe('Second brand colour, #rrggbb.'),
+        font: z.string().min(1).describe('Font family; must be one of the bundled fonts.'),
+      })
+      .describe('Colours and font.'),
     transition: z
       .strictObject({
         /** A transition from src/motion/transitions.ts; the template's one family. */
-        id: z.enum(TRANSITION_IDS),
+        id: z.enum(TRANSITION_IDS).describe('Transition family from src/motion/transitions.ts.'),
         /** Seconds; the motion library allows 0.2–0.6. */
-        duration: z.number().min(0.2).max(0.6),
+        duration: z.number().min(0.2).max(0.6).describe('Seconds.'),
       })
-      .default({ id: 'crossfade', duration: 0.4 }),
+      .default({ id: 'crossfade', duration: 0.4 })
+      .describe('The one transition family used between clips.'),
     music: z
       .strictObject({
-        default: z.string().min(1).nullable().default(null),
-        duckUnderVoice: z.boolean().default(true),
+        default: z.string().min(1).nullable().default(null).describe('Library track id, or null for no music.'),
+        duckUnderVoice: z.boolean().default(true).describe('Lower the music while a voice is speaking.'),
       })
-      .default({ default: null, duckUnderVoice: true }),
+      .default({ default: null, duckUnderVoice: true })
+      .describe('Background music.'),
     captions: z
       .strictObject({
-        supported: z.boolean(),
-        style: z.enum(CAPTION_STYLES).default('bold-bottom'),
+        supported: z.boolean().describe('Whether the template shows captions.'),
+        style: z.enum(CAPTION_STYLES).default('bold-bottom').describe('Caption style from src/captions/styles.ts.'),
       })
-      .default({ supported: false, style: 'bold-bottom' }),
+      .default({ supported: false, style: 'bold-bottom' })
+      .describe('Caption settings.'),
   })
   .superRefine((m, ctx) => {
     const seen = new Set<string>();

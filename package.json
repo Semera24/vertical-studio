@@ -13,7 +13,8 @@
     "spike:s1": "vite spikes/s1-export",
     "spike:s2": "vite spikes/s2-decode",
     "spike:s3": "vite spikes/s3-audio",
-    "spike:s4": "vite spikes/s4-text"
+    "spike:s4": "vite spikes/s4-text",
+    "docs:manifest": "node scripts/update-docs.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-ethiopic": "^5.3.1",
@@ -23,6 +24,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
