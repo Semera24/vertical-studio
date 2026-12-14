@@ -125,3 +125,21 @@ Chosen:
   measurement and gain are not built yet; that is B8.
 - The library folder and the 30 tracks themselves are not chosen yet. That
   needs a human to pick sources and check licences.
+
+## Project file details (Q7)
+
+Chosen:
+- One folder per project with `project.json` at the top. Media live in it and
+  are referenced by relative "/" paths. `media/` is the suggested place, but
+  any sub-folder inside the project is allowed.
+- Media are listed once with ids. Slots and the brand logo refer to media ids.
+- The brand kit is stored inside the project (name, colours, font, logo, phone).
+  Saved brand kits shared between projects (F11) are for B9.
+- The app sets `createdAt` and `updatedAt` (ISO) when saving. Saving the same
+  project twice gives the same text, apart from `updatedAt`.
+- A project from a newer app version is refused with a clear message rather
+  than opened and possibly damaged.
+- File names may contain Amharic. Characters Windows forbids (`<>:"|?*`) are
+  rejected, so a folder made on the Mac also opens on the PC.
+
+Recommended: confirm the folder layout (`media/`, `cache/`) before B9.

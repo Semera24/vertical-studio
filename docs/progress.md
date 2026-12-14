@@ -395,3 +395,35 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 
 **Unfinished / unsure**
 - Loudness normalisation, the real library and its licences, and wiring the mix plan into the preview and export (B8) are not done. See docs/questions.md.
+
+## Q7. Project files
+
+**What changed** (`src/project/`, exported from `index.ts`)
+- `paths.ts` (from Q6): `normaliseRelativePath` and `isRelativePath`.
+- `schema.ts`:
+  - `project.json` zod schema with `version: 1`, name, templateId, `createdAt`/`updatedAt` (ISO), optional brand kit, media list (id, relative path, kind, optional size and length), slots by key (`media` with focus and trim, or `text`), transition, caption track (Q5 schema) and mix plan (Q6 schema).
+  - Paths are normalised on parse, so a Windows `media\clip.mp4` is stored as `media/clip.mp4`. Absolute paths, URLs and `..` escapes are rejected, including in mix-plan file sources.
+  - Checks unique media ids and that slots and the brand logo point at known media.
+  - `newProject`.
+- `migrate.ts`: `migrateProject`, with a step table `MIGRATIONS` (empty for now; the comment shows where 1 → 2 goes). It rejects a missing version, and rejects a newer version with "saved by a newer version of the app … Update the app to open it."
+- `storage.ts`:
+  - The `ProjectStorage` interface; `MemoryStorage` (tests); `FolderStorage` on a minimal File System Access interface; `folderStorage(handle)` takes a real `FileSystemDirectoryHandle`, so the compiler proves the real type fits.
+  - Writes use `createWritable` + `close`, which replaces the file only on close.
+  - Every path goes through `normaliseRelativePath`, so storage cannot write outside the folder.
+- `save-load.ts`: `serialiseProject` (validate, normalise, stable 2-space JSON), `parseProjectText` (BOM tolerant, migrate, validate), `saveProject(storage, project, now)` (now is a parameter for testability) and `loadProject`.
+- Tests (`tests/project.test.ts`, 13):
+  - path normalising and rejection (11 bad cases including UNC, `file://` and `?`);
+  - save → load round trip equal, and re-serialising gives identical text;
+  - createdAt kept and updatedAt moved;
+  - Windows paths stored with `/`;
+  - absolute paths rejected in media and mix;
+  - newer version rejected with the message;
+  - broken JSON, missing version and unknown media id rejected;
+  - migration steps run in order, and a missing step is reported;
+  - `FolderStorage` on a fake folder (sub-folders created, missing files report false, `..` refused).
+
+**Checked in the built-in browser**: `folderStorage` on a real OPFS `FileSystemDirectoryHandle`. Save → load was equal. `media\clip-01.mp4` was stored as `media/clip-01.mp4`, the Amharic text survived, sub-folders were created, and a missing file reported false. I deleted the OPFS test folder afterwards.
+
+**Unfinished / unsure**
+- Not tried with a real `showDirectoryPicker` folder on disk (the built-in browser has no picker) or by copying a folder between machines.
+- Copying media into the project folder on import is not built (B9).
