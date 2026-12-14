@@ -56,6 +56,10 @@ export const brandKitSchema = z.strictObject({
   font: z.string().min(1),
   logoMediaId: z.string().min(1).optional(),
   phone: z.string().optional(),
+  /** Address line from the brand kit (Q20). */
+  address: z.string().optional(),
+  /** Id of the saved brand kit this came from (Q20), so its logo can be found again. */
+  kitId: z.string().optional(),
 });
 
 export const projectSchema = z

@@ -1,0 +1,20 @@
+.newproject { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+.newproject header { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.newproject h1 { margin: 0; }
+.step { margin: 18px 0; display: flex; flex-direction: column; gap: 10px; }
+.kits { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.kit { display: flex; gap: 6px; align-items: center; border: 1px solid var(--line, #333844); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+.kit.selected { border-color: var(--accent, #ff7a3d); }
+.swatch { width: 16px; height: 16px; border-radius: 4px; border: 1px solid #0006; display: inline-block; }
+.kitform { border: 1px solid var(--line, #333844); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; max-width: 560px; }
+.kitform .row, .newproject .row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.newproject .field { display: flex; flex-direction: column; gap: 3px; font-weight: 600; max-width: 560px; }
+.usecases { display: flex; flex-wrap: wrap; gap: 6px; }
+.usecases .on { border-color: var(--accent, #ff7a3d); background: #3a2618; }
+.cards { display: flex; flex-wrap: wrap; gap: 14px; }
+.card { width: 236px; border: 1px solid var(--line, #333844); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; background: var(--panel, #1e2128); }
+.card canvas { width: 216px; height: 384px; border-radius: 8px; background: #000; }
+.card-name { font-weight: 700; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: 11px; background: #2b2f39; border-radius: 10px; padding: 1px 8px; }
+.newproject .primary { background: var(--accent, #ff7a3d); color: #1a0f08; font-weight: 700; border: none; }

@@ -64,6 +64,13 @@ export class EditorServices {
     this.storageLabel = label;
   }
 
+  /** Template id of the saved project.json, or null when there is none or it cannot be read. */
+  async savedTemplateId(): Promise<string | null> {
+    if (!this.storage || !(await this.storage.exists('project.json'))) return null;
+    const r = await loadProject(this.storage);
+    return r.ok ? r.project.templateId : null;
+  }
+
   /** Loads project.json from the folder, if there is one. */
   async loadSaved(): Promise<boolean> {
     if (!this.storage || !(await this.storage.exists('project.json'))) return false;

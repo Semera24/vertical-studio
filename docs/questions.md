@@ -241,3 +241,31 @@ appears; it can be skipped with `?skipchecks`. Marked in
 `src/app/startup/checks.ts`.
 Recommended: keep; after the Mac test decide whether the start screen should
 skip itself when everything passes.
+
+## 19. Brand kits: where, what is prefilled, one bundled font (Q20)
+
+Why it matters: F11 says a new project for the same client prefills logo, colours and font.
+
+Chosen:
+- Kits are saved in browser storage next to `projects/`: `brand-kits/index.json`
+  and `brand-kits/<id>/kit.json` plus `logo.<ext>`. Not yet in a picked folder,
+  so a kit does not travel with a copied project folder (the project stores the
+  colours, font, phone, address and kit id, but the logo file only lives in the kit).
+- Prefill rule (`projectFromKit`, tested): colours, font, phone, address and logo
+  go into `project.brand`; the logo fills an image slot named `logo`; a text
+  slot with pattern `phone` (or key `phone`) gets the phone; a slot keyed
+  `address` gets the address; a slot keyed `businessName`/`clientName` gets the
+  client name. Headline and price are left to the operator.
+- Only one font family is bundled (Noto Sans Ethiopic), so the font choice has one entry.
+- Starting a new project replaces the one current project (after a confirm).
+Recommended: copy the logo into the project folder's `media/` when real folders
+arrive, and bundle one or two more display fonts with Amharic coverage.
+
+## 20. Gallery preview window (Q20)
+
+Chosen: each card loops the first 3 seconds of the template, with empty media
+slots (the template's own fallback background), the manifest's example texts and
+the selected brand kit's colours. All cards animate at once.
+Recommended: add an optional `previewStartS` to the manifest if a template's
+first 3 seconds do not show it well; render only the hovered card if the
+gallery grows past about 10 templates.

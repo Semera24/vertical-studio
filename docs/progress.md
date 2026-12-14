@@ -569,3 +569,15 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 - Tests: `tests/startup-checks.test.ts` (11).
 - Browser check (built-in browser, Chromium 156 on the ZBook): all required checks pass; H.264 `avc1.640028`; HEVC readable; folder picker not available in the built-in browser (warning); OPFS passes; 4 font files loaded; memory "about 32 GB, heap limit 4192 MB". "Copy diagnostics" wrote to the clipboard. With `fakefail=aac-encode` the screen shows the fail and fix, and the editor's Export is disabled with the reason.
 - Decision recorded as question 18. In dev, React StrictMode runs the check effect twice, so a failed check is logged twice; production builds log it once.
+
+## Q20. Templates gallery and brand kits (B9)
+
+- `src/brand/kit.ts`: brand kit model (`brandKitFileSchema`: client name, logo, primary and secondary colour, font from `BUNDLED_FONT_FAMILIES`, phone, address line, dates), `validateDraft` (plain messages per field), `kitIdFor` (slug, unique; Amharic names → `kit`, `kit-2`…), `logoFileName`, `draftToKit` / `kitToDraft`, **`projectFromKit`** (explicit prefill rule, question 19), `kitOfProject`, `BrandKitLibrary` (list, save/update, replace/remove logo, `logoFile`, remove; a broken kit file is skipped and reported) on a `KitStore` interface; `MemoryKitStore` for tests; `src/brand/opfs-kit-store.ts` (`DirectoryKitStore` on OPFS).
+- `project.json` `brand` gained optional `address` and `kitId` (old files still load).
+- `src/app/gallery/gallery-model.ts`: the six use cases from the requirements mapped to tags, `filterTemplates`, `useCaseCounts`, `previewTime` (3 s loop on frame times, clamped inside the video), `previewInputs` (empty media, example texts, brand theme).
+- `src/app/gallery/NewProject.tsx` + `gallery.css`: step 1 pick a kit / "No brand kit" / create or edit one (form with colour pickers, font, phone, address, logo file); project name; step 2 gallery with use-case filters and counts, each card a live canvas preview (scene at 0.2 scale, same scene code), tags, length and clip count, "Use this template".
+- `src/app/main.tsx`: sessions (store + services + template); "New project" on the start screen and in the editor header; creating a project saves it and imports the kit logo; on load the saved project's own template is used, and the kit logo is re-attached from the library.
+- `EditorServices.savedTemplateId()`.
+- Tests: `tests/brand-kit.test.ts` (13).
+- Browser check: created "Abebe Clinic" through the form (saved, selected); saved an Amharic kit "ሰላም ካፌ" with a generated logo through `window.editor.library`; the gallery card re-coloured to the kit; "Clinic" filter shows "No template for this use case yet"; "Use this template" opened the editor with project "ሰላም ካፌ promo", brand colours, logo slot and phone slot filled, Export enabled; the end card showed the logo and phone on the kit colour; after a reload the logo was re-attached from the kit.
+- Decisions: questions 19 and 20.

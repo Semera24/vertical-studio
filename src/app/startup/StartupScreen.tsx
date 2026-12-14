@@ -11,11 +11,13 @@ export interface StartupScreenProps {
   copy: (text: string) => Promise<boolean>;
   onContinue: () => void;
   onRerun: () => void;
+  /** Opens the new-project flow (brand kit + template gallery). */
+  onNewProject?: () => void;
 }
 
 const ICON = { pass: '✔', fail: '✖', warn: '!', info: 'i' } as const;
 
-export function StartupScreen({ results, report, copy, onContinue, onRerun }: StartupScreenProps) {
+export function StartupScreen({ results, report, copy, onContinue, onRerun, onNewProject }: StartupScreenProps) {
   const [copied, setCopied] = useState<string>('');
   const [shown, setShown] = useState<string | null>(null);
   const doCopy = async () => {
@@ -67,8 +69,9 @@ export function StartupScreen({ results, report, copy, onContinue, onRerun }: St
           )}
           <div className="startup-actions">
             <button className="primary" onClick={onContinue}>
-              Open the editor
+              Continue the current project
             </button>
+            {onNewProject && <button onClick={onNewProject}>New project</button>}
             <button onClick={() => void doCopy()}>Copy diagnostics</button>
             <button onClick={onRerun}>Check again</button>
           </div>

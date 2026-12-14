@@ -1,7 +1,9 @@
 import { StrictMode, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { formatExportLog } from '../export/job';
-import { newProject } from '../project/schema';
+import { BrandKitLibrary, kitOfProject, projectFromKit } from '../brand/kit';
+import { openKitStore } from '../brand/opfs-kit-store';
+import { newProject, type Project } from '../project/schema';
 import { loadRegistry, type TemplateEntry } from '../templates/registry';
 import { Editor } from './editor/Editor';
 import { EditorServices } from './editor/services';
@@ -9,6 +11,7 @@ import { createStore, initialState, type Store } from './editor/store';
 import { browserCapabilities, copyText, loadedFonts } from './startup/browser-capabilities';
 import { DiagnosticsLog, exportAllowed, runStartupChecks, type Capabilities, type CheckResult } from './startup/checks';
 import { StartupScreen } from './startup/StartupScreen';
+import { NewProject, type NewProjectChoice } from './gallery/NewProject';
 
 const DEFAULT_TEMPLATE = 'cafe-promo-01';
 const APP_VERSION = '0.0.0 (dev)';
@@ -27,16 +30,6 @@ function watchExports(store: Store): void {
     if (s.state === 'failed') log.add('error', `Export failed: ${s.message}`);
     if (s.state === 'canceled') log.add('info', 'Export canceled');
   });
-}
-
-interface AppProps {
-  store: Store;
-  services: EditorServices;
-  template: TemplateEntry;
-  testTools: boolean;
-  skipChecks: boolean;
-  /** Test mode only: make this probe fail, to see the blocked screens (`?test&fakefail=aac-encode`). */
-  fakeFail: string | null;
 }
 
 function withFakeFailure(caps: Capabilities, id: string | null): Capabilities {
@@ -59,9 +52,38 @@ function withFakeFailure(caps: Capabilities, id: string | null): Capabilities {
   }
 }
 
-function App({ store, services, template, testTools, skipChecks, fakeFail }: AppProps) {
+interface Session {
+  id: number;
+  store: Store;
+  services: EditorServices;
+  template: TemplateEntry;
+}
+
+let sessionCounter = 0;
+
+/** Opens a session for a template: a store, services on the current project folder, and optionally a given project. */
+async function openSession(template: TemplateEntry, project?: Project): Promise<Session> {
+  const store = createStore(initialState(project ?? newProject('New project', template.manifest.id), template.manifest));
+  const services = new EditorServices(store);
+  await services.init();
+  watchExports(store);
+  return { id: ++sessionCounter, store, services, template };
+}
+
+interface AppProps {
+  initial: Session;
+  templates: TemplateEntry[];
+  library: BrandKitLibrary | null;
+  testTools: boolean;
+  skipChecks: boolean;
+  /** Test mode only: make this probe fail, to see the blocked screens (`?test&fakefail=aac-encode`). */
+  fakeFail: string | null;
+}
+
+function App({ initial, templates, library, testTools, skipChecks, fakeFail }: AppProps) {
+  const [session, setSession] = useState<Session>(initial);
   const [results, setResults] = useState<CheckResult[] | null>(null);
-  const [view, setView] = useState<'start' | 'editor'>(skipChecks ? 'editor' : 'start');
+  const [view, setView] = useState<'start' | 'new' | 'editor'>(skipChecks ? 'editor' : 'start');
   const run = useCallback(() => {
     setResults(null);
     void runStartupChecks(withFakeFailure(browserCapabilities(), fakeFail)).then((r) => {
@@ -70,6 +92,21 @@ function App({ store, services, template, testTools, skipChecks, fakeFail }: App
     });
   }, [fakeFail]);
   useEffect(run, [run]);
+  useEffect(() => {
+    if (testTools) Object.assign(window, { editor: { store: session.store, services: session.services, log, library } });
+  }, [session, testTools, library]);
+
+  const create = async (choice: NewProjectChoice) => {
+    const current = session.store.getState().project;
+    if (current.media.length > 0 && !window.confirm(`Start "${choice.projectName}"? The current project "${current.name}" is replaced (only one project is kept in browser storage for now).`)) return;
+    const next = await openSession(choice.template, projectFromKit(choice.kit, choice.template.manifest, choice.projectName));
+    await next.services.save();
+    const logo = choice.kit && library ? await library.logoFile(choice.kit) : null;
+    if (logo) await next.services.importFiles([logo]);
+    setSession(next);
+    setView('editor');
+  };
+
   if (view === 'start') {
     return (
       <StartupScreen
@@ -77,8 +114,9 @@ function App({ store, services, template, testTools, skipChecks, fakeFail }: App
         copy={copyText}
         onRerun={run}
         onContinue={() => setView('editor')}
+        onNewProject={() => setView('new')}
         report={() => {
-          const s = store.getState();
+          const s = session.store.getState();
           return {
             appVersion: APP_VERSION,
             createdAt: new Date().toISOString(),
@@ -90,17 +128,26 @@ function App({ store, services, template, testTools, skipChecks, fakeFail }: App
       />
     );
   }
+  if (view === 'new') {
+    return <NewProject templates={templates} library={library} onCreate={(c) => void create(c)} onCancel={() => setView('start')} />;
+  }
   return (
     <Editor
-      store={store}
-      services={services}
-      template={template}
+      key={session.id}
+      store={session.store}
+      services={session.services}
+      template={session.template}
       exportSupported={results ? exportAllowed(results) : null}
       testTools={testTools}
       header={
-        <button className="small" onClick={() => setView('start')}>
-          Checks and diagnostics
-        </button>
+        <>
+          <button className="small" onClick={() => setView('new')}>
+            New project
+          </button>
+          <button className="small" onClick={() => setView('start')}>
+            Checks and diagnostics
+          </button>
+        </>
       }
     />
   );
@@ -110,23 +157,38 @@ async function start(root: HTMLElement): Promise<void> {
   const params = new URLSearchParams(location.search);
   const registry = loadRegistry();
   for (const e of registry.errors) log.add('error', `Template: ${e}`);
-  const template = registry.templates.get(params.get('template') ?? DEFAULT_TEMPLATE) ?? registry.templates.values().next().value;
-  if (!template) {
+  const fallback = registry.templates.get(params.get('template') ?? DEFAULT_TEMPLATE) ?? registry.templates.values().next().value;
+  if (!fallback) {
     root.textContent = `No templates could be loaded. ${registry.errors.join(' ')}`;
     return;
   }
   await loadedFonts();
-  const store = createStore(initialState(newProject('New project', template.manifest.id), template.manifest));
-  const services = new EditorServices(store);
-  await services.init();
-  if (!params.has('fresh')) await services.loadSaved();
-  watchExports(store);
+  let session = await openSession(fallback);
+  if (!params.has('fresh') && !params.has('template')) {
+    // Reopen the saved project with its own template.
+    const savedId = await session.services.savedTemplateId();
+    const saved = savedId ? registry.templates.get(savedId) : undefined;
+    if (saved && saved !== fallback) session = await openSession(saved);
+  }
+  if (!params.has('fresh')) await session.services.loadSaved();
+  const kitStore = await openKitStore();
+  const library = kitStore ? new BrandKitLibrary(kitStore) : null;
+  // The brand logo lives in the kit, so re-attach it after a reload.
+  const kit = library ? kitOfProject(session.store.getState().project, (await library.list()).kits) : null;
+  const logo = kit && library ? await library.logoFile(kit) : null;
+  if (logo) await session.services.importFiles([logo]);
   createRoot(root).render(
     <StrictMode>
-      <App store={store} services={services} template={template} testTools={params.has('test')} skipChecks={params.has('skipchecks')} fakeFail={params.has('test') ? params.get('fakefail') : null} />
+      <App
+        initial={session}
+        templates={[...registry.templates.values()]}
+        library={library}
+        testTools={params.has('test')}
+        skipChecks={params.has('skipchecks')}
+        fakeFail={params.has('test') ? params.get('fakefail') : null}
+      />
     </StrictMode>,
   );
-  if (params.has('test')) Object.assign(window, { editor: { store, services, log } });
 }
 
 const rootElement = document.getElementById('root');
