@@ -1,10 +1,25 @@
 # Open questions
 
-Each question has my recommended answer. Where the code had to pick something,
-it uses the safe choice below and is marked in the code. Priority order is set
-in Q9; until then, newest at the bottom.
+Each question has my recommended answer. Where the code had to choose, it uses
+the safe choice described here, marked in the code and in docs/status.md.
+Listed by priority: the first ones affect the most work.
 
-## Ducking threshold, lookahead and hold (Q1, Q6)
+## 1. Safe-zone numbers (Q2)
+
+Why it matters: Every template and every caption depends on these.
+
+Question: what are the real TikTok, Reels and Shorts interface areas at
+1080x1920?
+
+Chosen: placeholder margins in `src/engine/safe-zones.ts`, marked UNVERIFIED
+(`SAFE_ZONES_VERIFIED = false`): TikTok top 160 / bottom 480 / left 60 / right
+140; Reels 220 / 420 / 60 / 120; Shorts 160 / 400 / 60 / 140. Templates use the
+combined (largest) margins. Recommended: requirements test T4 — upload a grid
+test video to each platform, screenshot on a phone, and replace the numbers.
+
+## 2. Ducking threshold, lookahead and hold (Q1, Q6)
+
+Why it matters: Audible in every video with a voice-over.
 
 Question: what counts as "voice is active"? The task fixes the depth (12 dB),
 window (50 ms), attack (~50 ms) and release (~300 ms) but not the threshold.
@@ -16,26 +31,22 @@ hold to bridge gaps between words so the music does not pump. Code:
 phone voice-overs with room noise: noisy recordings may sit above -40 dBFS all
 the time, which would keep the music ducked for the whole video.
 
-## S3 file-mode video length (Q1)
+## 3. Manifest field names that differ from the requirements example (Q3)
 
-Question: in the S3 spike's "my files" mode, how long is the video?
+Why it matters: All future templates follow this format.
 
-Chosen (spike only): the voice length, clamped to 5–30 s; music plays once from
-0 s and is cut at the end; no fades. Code: `exportDurationS` in
-`spikes/s3-audio/src/util.ts`. In the real app the template length decides.
+- `music.default` is `null` for cafe-promo-01 because there is no music library
+  yet (Q6/B8). The example's `"warm-01.mp3"` would point at a missing file.
+- Text slots have `example` (sample text) instead of a default value. An empty
+  slot must hide its element, so a default would never be shown.
+- `transition` (family + duration) is a new top-level field so the editor can
+  swap the family from a dropdown (requirements, "Motion library").
 
-## Safe-zone numbers (Q2)
+Recommended: accept these. Update docs/requirements.md if you agree.
 
-Question: what are the real TikTok, Reels and Shorts interface areas at
-1080x1920?
+## 4. Manifest: text slots measured, not counted (Q3)
 
-Chosen: placeholder margins in `src/engine/safe-zones.ts`, marked UNVERIFIED
-(`SAFE_ZONES_VERIFIED = false`): TikTok top 160 / bottom 480 / left 60 / right
-140; Reels 220 / 420 / 60 / 120; Shorts 160 / 400 / 60 / 140. Templates use the
-combined (largest) margins. Recommended: requirements test T4 — upload a grid
-test video to each platform, screenshot on a phone, and replace the numbers.
-
-## Manifest: text slots measured, not counted (Q3)
+Why it matters: All future templates follow this rule.
 
 Question: the requirements example limits text by `maxChars`. The task asks for
 a measured width and a line count.
@@ -47,48 +58,9 @@ form's counter only. `overflow: "shrink"` (phone, price) keeps shrinking below
 with "…" at a word boundary. Headlines never split a word. A single word that is
 too wide shrinks the font instead. Recommended: keep this.
 
-## Manifest field names that differ from the requirements example (Q3)
+## 5. Captions: placement, long words, line breaks, 32 characters (Q5)
 
-- `music.default` is `null` for cafe-promo-01 because there is no music library
-  yet (Q6/B8). The example's `"warm-01.mp3"` would point at a missing file.
-- Text slots have `example` (sample text) instead of a default value. An empty
-  slot must hide its element, so a default would never be shown.
-- `transition` (family + duration) is a new top-level field so the editor can
-  swap the family from a dropdown (requirements, "Motion library").
-
-Recommended: accept these. Update docs/requirements.md if you agree.
-
-## cafe-promo-01 timing and empty clips (Q3)
-
-Chosen:
-- 30 s total: clips 0–26 s, end card 26–30 s.
-- The clips present share 26 s equally. Empty slots are skipped. With no clips,
-  a moving brand-colour background is used.
-- A video shorter than its share holds its last frame. Recommended alternative:
-  loop or slow down. This is a product decision.
-- Overlays: one at a time (taste rule). Headline 0.4–25.6 s, price pill 8–16 s,
-  phone bar 17–25.6 s. The logo appears only on the end card.
-- `zoom-push` and `wipe` currently fall back to a crossfade inside the template.
-  Q4's motion library implements them.
-
-## Motion library names and behaviour (Q4)
-
-Chosen:
-- Transition ids: `cut, crossfade, slide-up, slide-down, slide-left,
-  slide-right, zoom-push, wipe`. The manifest field is `transition.id`.
-- A cut switches at the middle of its window.
-- A crossfade keeps A opaque underneath, so nothing shows through.
-- Zoom push: A grows 1.0 → 1.5 and fades out over B, which settles from 1.15 to
-  1.0.
-- Wipe direction defaults to "right".
-- Camera moves use strength 0.12 (zoom 1.0 → 1.12) with `easeInOutSine`. Pans
-  zoom to 1.12 and move the focus from 25% to 75%.
-- Text out (fade, slide off, collapse), whip pan, glitch and shape reveal are
-  not built yet ("part 1" only).
-
-Recommended: review these by eye in `npm run gallery` and tune the numbers there.
-
-## Captions: placement, long words, line breaks, 32 characters (Q5)
+Why it matters: The feature clients notice most.
 
 Chosen:
 - All five styles sit at the bottom of the combined safe zone. The bottom of the
@@ -110,7 +82,26 @@ Chosen:
 Recommended: test with the operator on 5 real Amharic clips (the caption
 acceptance test) and adjust.
 
-## Music library and mix plan (Q6)
+## 6. cafe-promo-01 timing and empty clips (Q3)
+
+Why it matters: Sets the pattern for the other nine templates.
+
+Chosen:
+- 30 s total: clips 0–26 s, end card 26–30 s.
+- The clips present share 26 s equally. Empty slots are skipped. With no clips,
+  a moving brand-colour background is used.
+- A video shorter than its share holds its last frame. Recommended alternative:
+  loop or slow down. This is a product decision.
+- Overlays: one at a time (taste rule). Headline 0.4–25.6 s, price pill 8–16 s,
+  phone bar 17–25.6 s. The logo appears only on the end card.
+- Transitions now come from the Q4 motion library (all ids work).
+- A long price ("1,250.00 birr per person") shrinks a lot, because prices never
+  lose characters (`overflow: "shrink"`). Recommended: a firm length limit on
+  the price field in the form.
+
+## 7. Music library and mix plan (Q6)
+
+Why it matters: Licensing is a product requirement (A1).
 
 Chosen:
 - A library track needs a licence with `name`, `source`, a `note` of at least
@@ -126,7 +117,9 @@ Chosen:
 - The library folder and the 30 tracks themselves are not chosen yet. That
   needs a human to pick sources and check licences.
 
-## Project file details (Q7)
+## 8. Project file details (Q7)
+
+Why it matters: Hard to change once real projects exist.
 
 Chosen:
 - One folder per project with `project.json` at the top. Media live in it and
@@ -143,3 +136,32 @@ Chosen:
   rejected, so a folder made on the Mac also opens on the PC.
 
 Recommended: confirm the folder layout (`media/`, `cache/`) before B9.
+
+## 9. Motion library names and behaviour (Q4)
+
+Why it matters: Taste; easy to tune later.
+
+Chosen:
+- Transition ids: `cut, crossfade, slide-up, slide-down, slide-left,
+  slide-right, zoom-push, wipe`. The manifest field is `transition.id`.
+- A cut switches at the middle of its window.
+- A crossfade keeps A opaque underneath, so nothing shows through.
+- Zoom push: A grows 1.0 → 1.5 and fades out over B, which settles from 1.15 to
+  1.0.
+- Wipe direction defaults to "right".
+- Camera moves use strength 0.12 (zoom 1.0 → 1.12) with `easeInOutSine`. Pans
+  zoom to 1.12 and move the focus from 25% to 75%.
+- Text out (fade, slide off, collapse), whip pan, glitch and shape reveal are
+  not built yet ("part 1" only).
+
+Recommended: review these by eye in `npm run gallery` and tune the numbers there.
+
+## 10. S3 file-mode video length (Q1)
+
+Why it matters: Spike only.
+
+Question: in the S3 spike's "my files" mode, how long is the video?
+
+Chosen (spike only): the voice length, clamped to 5–30 s; music plays once from
+0 s and is cut at the end; no fades. Code: `exportDurationS` in
+`spikes/s3-audio/src/util.ts`. In the real app the template length decides.

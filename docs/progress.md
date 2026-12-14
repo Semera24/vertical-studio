@@ -436,3 +436,14 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 - No lint tools added.
 
 **Checked**: `npm run check` passes (12 files, 217 tests). `npm run build` also passes; it builds only the placeholder app into the git-ignored `dist/`. CLAUDE.md and .github/copilot-instructions.md are still identical.
+
+## Q9. Final status and questions
+
+- `docs/status.md` rewritten:
+  - where to resume;
+  - a table with one row per task (Task 0, S1–S4, Q1–Q9: state, tests added, what a human still has to check);
+  - the test total (217) and the machine everything ran on;
+  - 8 unverified assumptions in the code;
+  - what is not started.
+- `docs/questions.md` reordered by priority (1 = affects the most work): safe zones, ducking, manifest fields, measured text slots, captions, cafe-promo-01 timing (now also the long-price note), music library, project files, motion details, S3 file mode. Each has a "Why it matters" line.
+- The queue stops here as instructed. Nothing pushed.
