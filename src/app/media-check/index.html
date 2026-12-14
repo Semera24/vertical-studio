@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Media check</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; color: #1d1d1f; background: #fafafa; }
+      table { border-collapse: collapse; font-size: 13px; }
+      th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; vertical-align: top; }
+      .ok { color: #137333; font-weight: 600; }
+      .bad { color: #b3261e; font-weight: 600; }
+      #status { font-weight: 600; }
+      .msg { max-width: 460px; }
+    </style>
+  </head>
+  <body>
+    <h1>Media check (Q14)</h1>
+    <p>Generates small test files, probes them with <code>src/media/probe.ts</code>, and checks the results.
+      You can also probe your own files; nothing leaves this computer.</p>
+    <p><button id="run">Run generated-media check</button> <span id="status"></span></p>
+    <p><label>Probe your own files: <input id="files" type="file" multiple accept="video/*,image/*,audio/*" /></label></p>
+    <table id="results"><thead><tr><th>File</th><th>Expected</th><th>Result</th><th>Info</th><th>Decodable / message</th><th>Warnings</th></tr></thead><tbody></tbody></table>
+    <h2>Codec support on this browser</h2>
+    <pre id="codecs"></pre>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

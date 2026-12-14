@@ -494,3 +494,15 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 - New docs/s2-findings.md: the S2 numbers already recorded (4K seek mean 83.5 ms, p95 130 ms; sequential 132 fps; 1080p seek ~51–54 ms, 226–408 fps; JS heap peak 135–174 MB; decoder/GPU memory not measurable from a page), what they mean for scrubbing, playback and export, and six risks (synthetic 1 s key-frame clips, no Mac run, no HEVC, run-to-run variation, 4K scrub p95 at the line, unknown GPU memory). The S2 page was not re-run: the notes held real numbers.
 - The decision rule is code: `src/media/proxy-policy.ts` (`PROXY_THRESHOLDS` marked as the user's proposal, `decideProxyPolicy`, `isAbove1080p`, `previewUsesProxy`, `CURRENT_PROXY_POLICY`), tested in `tests/proxy-policy.test.ts` (4).
 - Result: **proxies are optional** on this machine and are used only for clips above 1080p, behind a setting. Recorded in docs/status.md.
+
+## Q14. Media model and probing (B4 part 1)
+
+- `src/media/model.ts` (pure): `MediaItem`, `MediaInfo` (video/image/audio), `Decodability` with typed reasons (`no-webcodecs`, `unreadable-file`, `no-track`, `unknown-codec`, `unsupported-codec`, `unsupported-file-type`) and plain messages (HEVC gets a "convert to H.264 / iPhone Most Compatible" hint), `displaySize` for rotation, `mediaKindOf`, `meanLuma`, `qualityWarnings` (horizontal, too short, very dark, very large; thresholds in `WARN`), `toProjectMediaItem` (saves the displayed size).
+- `src/media/trim.ts`: `Trim {inS, outS}`, `validateTrim`, `defaultTrim`, `clampTrim` (always valid, keeps the point not moved), `snapToFrame`.
+- `src/media/hash.ts`: SHA-256 content hash; whole file up to 16 MiB, otherwise size + start/middle/end 4 MiB samples (safe for the 8 GB Mac; question 11).
+- `src/media/cache.ts`: `MediaCache` keyed by hash under `media-cache/<hash>/<name>` in OPFS (`openOpfsCache`, clear error where OPFS is missing); `MemoryDirectory` for tests; rejects names that could leave the folder.
+- `src/media/decodable.ts`: `VideoDecoder/AudioDecoder.isConfigSupported` with the decoder config read from the file, injectable for tests.
+- `src/media/probe.ts` (browser): Mediabunny probe for duration, coded and displayed size, rotation, fps (packet rate), codec and codec string, HDR, audio; images via `createImageBitmap` with EXIF orientation; three sampled frames for darkness (every sample closed); `createMediaItem` hashes, uses the cached probe when present (decodability re-checked from the codec string), and never throws for a bad file.
+- Tests: `tests/media-model.test.ts` (22).
+- Browser check: new page `npm run media-check` (`src/app/media-check/`). Generated files: rotated portrait (640x360 + 90° → 360x640), landscape, dark, 0.5 s, PNG, a text file, a broken MP4, and an HEVC clip encoded on this machine. **8 of 8 passed, OPFS cache round trip PASS.** This Chromium on the ZBook decodes HEVC (Main and Main10 4K report supported), so the "cannot decode HEVC" path is covered only by unit tests.
+- Real phone clips would be much better here: recorded as question 13.

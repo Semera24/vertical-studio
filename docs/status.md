@@ -1,8 +1,8 @@
 # Status
 
-**Resume from:** Q14 (media model and probing) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
+**Resume from:** Q15 (proxy generation) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
 
-`npm run check`: 16 test files, **244 tests, all passing**. `npm run build` passed at Q8.
+`npm run check`: 17 test files, **266 tests, all passing**. `npm run build` passed at Q8.
 **Proxy decision (Q13):** proxies are **optional** and used only for clips above 1080p.
 S2 measured a 4K average seek of 83.5 ms (threshold 150 ms) and sequential decode of
 132 fps (threshold 30 fps) on the ZBook with synthetic clips. Thresholds are the user's
@@ -30,6 +30,7 @@ Everything was run on Windows 11 in the Claude desktop app's built-in browser
 | Q11 review notes + word-timing fallback | done | 5 (`captions`) | — |
 | Q12 manifest docs + answered questions | done | 4 (`manifest-doc`) + 4 (`text-fit-rules`) | Read docs/manifest.md once for wording; listen to ducking (10–14 dB) on real voice-overs; caption acceptance test with real Amharic clips |
 | Q13 S2 findings + proxy decision | done | 4 (`proxy-policy`) | Run S2 with real phone clips (HEVC and H.264) on both machines; read GPU memory in Chrome's Task Manager on the Mac |
+| Q14 media model + probing | done | 22 (`media-model`); browser check `npm run media-check` 8/8 + OPFS cache PASS | Probe real phone clips (iPhone HEVC/HDR, Android H.264, EXIF-rotated photo) with "Probe your own files"; see the HEVC "convert" message on a machine without HEVC decode (only unit-tested here) |
 
 ## Unverified assumptions in the code
 
@@ -42,7 +43,8 @@ Each of these is marked where it lives. None has been checked against reality.
 5. **Synthetic media only.** No real phone clip, photo, logo or voice recording has gone through any of this code. Template media are fakes or generated pictures.
 6. **cafe-promo-01 timing** (26 s of clips plus a 4 s end card; a video shorter than its share holds its last frame) and the overlay timings are my choices.
 7. **Caption word timings** are derived from grapheme counts when no provider gives them. This is only an approximation of speech.
-8. **Copying a project folder between machines works.** Paths are normalised and Windows-forbidden characters are rejected, but no folder has actually been copied.
+8. **Media hash and warning thresholds** (`src/media/hash.ts`, `WARN` in `src/media/model.ts`): sampled hash for files over 16 MiB; dark below luma 0.15. Questions 11–12.
+9. **Copying a project folder between machines works.** Paths are normalised and Windows-forbidden characters are rejected, but no folder has actually been copied.
 
 ## Not started (outside this queue)
 

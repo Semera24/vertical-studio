@@ -138,3 +138,36 @@ Question: in the S3 spike's "my files" mode, how long is the video?
 Chosen (spike only): the voice length, clamped to 5–30 s; music plays once from
 0 s and is cut at the end; no fades. Code: `exportDurationS` in
 `spikes/s3-audio/src/util.ts`. In the real app the template length decides.
+
+## 11. Media content hash (Q14)
+
+Why it matters: The cache key for probe results and proxies.
+
+Chosen (safe for memory): files up to 16 MiB are hashed whole with SHA-256.
+Bigger files hash their size plus three 4 MiB samples (start, middle, end), so
+a 2 GB clip is never loaded into memory on the 8 GB Mac. Two different files
+that agree in size and in all three samples would share a cache entry; for
+camera files that is very unlikely. Keys carry the method ("v1-f-…" or
+"v1-s-…"), so the rule can change later. Marked in `src/media/hash.ts`.
+Recommended: keep it; switch to a streamed full hash only if a wrong cache hit
+is ever seen.
+
+## 12. Media quality warning thresholds (Q14)
+
+Why it matters: Too many warnings get ignored; too few miss bad clips.
+
+Chosen (`WARN` in `src/media/model.ts`): "too short" below 1 s; "very dark"
+when the average Rec. 709 luma of frames at 10/50/90 % is below 0.15 (about
+38 of 255); "very large" above 2 GiB or above 3840×2160 pixels; "horizontal"
+when the displayed width is larger than the height. Recommended: check the dark
+threshold against real night-time cafe clips (needs real phone clips).
+
+## 13. Real phone clips for media probing (Q14)
+
+Why it matters: Probing was checked only with generated clips.
+
+Q14 would be much better with real files: an iPhone HEVC clip (often 10-bit
+HDR, sometimes variable frame rate), an Android H.264 portrait clip, a photo
+with an EXIF rotation, and a voice memo. Run `npm run media-check` and use
+"Probe your own files". On this ZBook the browser decodes HEVC; on a machine
+that does not, the clip gets the "convert to H.264" message (unit-tested only).

@@ -14,7 +14,8 @@
     "spike:s2": "vite spikes/s2-decode",
     "spike:s3": "vite spikes/s3-audio",
     "spike:s4": "vite spikes/s4-text",
-    "docs:manifest": "node scripts/update-docs.mjs"
+    "docs:manifest": "node scripts/update-docs.mjs",
+    "media-check": "vite src/app/media-check"
   },
   "dependencies": {
     "@fontsource/noto-sans-ethiopic": "^5.3.1",
