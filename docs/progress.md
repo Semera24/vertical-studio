@@ -139,3 +139,70 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 **Unsure**
 - Whether `VideoSampleSink.getSample` reuses decoder state for small forward moves or always seeks from the key frame. The latencies suggest it mostly seeks.
 - `isRightFrame` checks Mediabunny's own timestamps (the sample covering the requested time). The burned-in frame number was checked by eye only on a few frames.
+
+## 2026-12-14 — Task S4: Amharic text proof
+
+(S3, the audio proof, has not been done; the user asked for S4 next.)
+
+**Changed**
+- New dependency: `@fontsource/noto-sans-ethiopic` 5.3.1.
+  - Why: the task asked for it. It ships Noto Sans Ethiopic as woff2 files, split into an Ethiopic subset and a Latin subset, weights 100–900.
+  - Licence: **SIL Open Font License 1.1** (`OFL-1.1` in its package.json; the LICENSE file names The Noto Project Authors). You may use, bundle and redistribute it, including in a commercial app. You may not sell the font file on its own.
+  - The build brief says to bundle the font in `public/fonts`. The task said to use the npm package instead, so the files are imported from the package with Vite's `?url`. Vite copies them into the build, so the page still works offline. Nothing was added to `public/fonts`.
+- `spikes/s4-text/`: a standalone Vite TypeScript page, started with `npm run spike:s4`.
+  - `src/fonts.ts`
+    - Creates four `FontFace`s under one family, "Noto Sans Ethiopic": Ethiopic 400/700 and Latin 400/700. Each gets the `unicode-range` copied from the package's `400.css`, so mixed lines use one family.
+    - Awaits `face.load()` for each, then adds it to `document.fonts` and awaits `document.fonts.ready`. Only then does the page draw.
+    - Runs `document.fonts.check()` on the family and on a missing family.
+  - `src/layout.ts` (pure, with injected text measuring)
+    - `wrapUnits`: `Intl.Segmenter('am', {granularity: 'word'})` when "am" is supported, otherwise a split on spaces. A unit is a word plus the punctuation and spaces after it. A break is allowed only after whitespace or after the Ethiopic wordspace `፡`, so `።` and `፤` never start a line.
+    - `wrapText`: greedy wrapping. A word wider than the box is split between grapheme clusters (`Intl.Segmenter` grapheme granularity) and reported.
+    - `fitSingleLine`: shrinks from the start size down to the minimum. Past the minimum it truncates at a grapheme and adds "…".
+    - `fitBlock`: at most N lines; shrinks first, then truncates the last line with "…".
+    - `repeatToLength`.
+  - `src/main.ts` draws a 1080×1920 canvas with labelled dashed boxes. Text sits 16 px inside each box. Boxes are placed top to bottom from their measured heights, and the report flags any overlap with the caption box.
+    - (a) Headline, shrink-to-fit in a 900 px box. Starts at 120 px, minimum 40, bold.
+    - (b) The paragraph repeated to 227 characters (227 graphemes = 227 code points), wrapped in the 700 px box at 36 px.
+    - (c) "ቡና 120 ብር" and "Coffee 120 ETB ቡና".
+    - (d) Caption: white fill with a dark outline (`strokeText`, round joins, line width 0.16 × font size), centred, at most 2 lines, starting at 64 px.
+    - (e) One long word ("የኢትዮጵያዊነትና" × 4) in a 700 px box. Plain `fillText` is drawn in red and overflows; the wrapper's split is drawn in black.
+    - One line drawn with the missing family "No Such Font S4", to show the fallback.
+    - Platform UI zones shaded. **Assumed values:** top 160, bottom 420, right 120, left 60 px. These are spike placeholders until the B1 safe-zone constants. The caption box is x 120–960, y 1340–1490; the bottom UI zone starts at y 1500.
+    - "Save PNG" uses `canvas.toBlob`. The PNG shows in an `<img>` on the page and is downloaded with an `<a download>` click. A "Copy report" box is included.
+  - `src/report.ts`: the report text. It includes:
+    - the user agent;
+    - each font face's status and load time, plus the `fonts.check` results;
+    - whether `Intl.Segmenter` supports "am";
+    - each item's font size, its widest measured line against the text area, its ink height against the box, and its exact lines (so breaks can be compared between machines);
+    - which items were shrunk, truncated or had a word split.
+- Tests: `tests/s4-layout.test.ts` (14) and `tests/s4-report.test.ts` (2). The layout tests use real `Intl.Segmenter('am')` from Node with a fake fixed-width measure.
+
+**Results on this machine** (Windows 11, Claude desktop built-in browser, Chromium 156)
+- **Fonts:** all four faces loaded in about 36–39 ms. `fonts.check` is true for the family with Amharic and Latin samples at 400 and 700.
+- **`fonts.check` gotcha:** it is also `true` for the missing family. The spec says `check()` returns true when no face in the set matches. **`fonts.check` cannot detect a missing family**; use the `FontFace.status` values (`loaded`) instead.
+- **Fallback:** "ቡና 120 ብር" measured 211.0 px in the fallback against 227.0 px in Noto. On screen it shows a different, serif-looking system font. On Windows, the Ethiopic glyphs still appeared because Windows ships an Ethiopic font. A Mac or another PC may fall back differently, so always load the bundled font.
+- **Intl.Segmenter** supports "am": yes, in both Chromium 156 and Node 26.
+- **Item results:**
+
+| Item | Font size | Widest line / text area | Lines | Changed |
+| --- | --- | --- | --- | --- |
+| (a) headline | 66 px (natural width at 120 px: 1569 px) | 863.1 / 868 px | 1 | shrunk |
+| (b) paragraph | 36 px | 663.8 / 668 px | 8 | — |
+| (c) mixed | 60 px | 530.2 / 868 px | 2 | — |
+| (d) caption | 64 px | 656.7 / 840 px | 2 | — |
+| (e) long word | 44 px | plain `fillText` 986 px against a 700 px box | 2 | split between characters |
+
+- **By eye** (full-size screenshots of the canvas): Ethiopic syllables render correctly with no tofu boxes; `።` and `፤` stay attached to their word; no line starts with punctuation; nothing is cut off; the caption is readable, white with an outline, and sits above the UI zone.
+- **PNG:** 1080×1920, 333 KB, shown on the page.
+- I fixed three bugs in my own drawing code while checking: boxes overlapping, text alignment leaking between boxes, and text touching box edges. These were not font or line-breaking problems.
+
+**Unfinished / not tested**
+- The Mac has not been tested. The "Done when" criterion (same glyphs and same line breaks on both machines) needs the user to run the page on both and compare the "line N:" entries in the two reports.
+- I judged glyph correctness by eye only. A native Amharic reader should check the PNG for wrong shapes; I cannot vouch for subtle errors.
+- The PNG download was stubbed out during my test so no file landed in Downloads. The real download, the clipboard copy, and the page in Chrome or Edge outside the app were not tried.
+- The two extra display fonts for headlines (requirements C4) are not part of S4.
+
+**Unsure**
+- The safe-zone numbers are placeholders, not checked against TikTok, Reels or Shorts.
+- I chose to split an over-long word between characters. Alternatives are shrinking it or truncating it with "…". This is a product choice for B7 (captions) and the templates.
+- Caption limits: I enforced "max 2 lines" and did not enforce "about 32 characters per line" (requirements C3). The caption lines here are 17 and 20 characters.

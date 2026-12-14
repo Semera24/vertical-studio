@@ -9,9 +9,11 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "spike:s1": "vite spikes/s1-export",
-    "spike:s2": "vite spikes/s2-decode"
+    "spike:s2": "vite spikes/s2-decode",
+    "spike:s4": "vite spikes/s4-text"
   },
   "dependencies": {
+    "@fontsource/noto-sans-ethiopic": "^5.3.1",
     "mediabunny": "^1.66.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
