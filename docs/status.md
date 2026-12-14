@@ -1,8 +1,9 @@
 # Status
 
-**Resume from:** Q17 (export pipeline in a worker) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
+**Resume from:** Q18 (editor screen) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
 
-`npm run check`: 19 test files, **306 tests, all passing**. `npm run build` passed at Q8.
+`npm run check`: 20 test files, **319 tests, all passing**. `npm run build` passed at Q8.
+`npm run test:browser` (Playwright, headless Microsoft Edge 159 already on this PC): **4 tests, all passing**.
 **Proxy decision (Q13):** proxies are **optional** and used only for clips above 1080p.
 S2 measured a 4K average seek of 83.5 ms (threshold 150 ms) and sequential decode of
 132 fps (threshold 30 fps) on the ZBook with synthetic clips. Thresholds are the user's
@@ -33,6 +34,7 @@ Everything was run on Windows 11 in the Claude desktop app's built-in browser
 | Q14 media model + probing | done | 22 (`media-model`); browser check `npm run media-check` 8/8 + OPFS cache PASS | Probe real phone clips (iPhone HEVC/HDR, Android H.264, EXIF-rotated photo) with "Probe your own files"; see the HEVC "convert" message on a machine without HEVC decode (only unit-tested here) |
 | Q15 proxy generation | done | 8 (`proxy`); browser check `npm run media-check` › proxy: 15/15 | Look at a proxy frame next to the original (upright, same framing); time a real 4K phone clip; scrub with proxies on the Mac |
 | Q16 auto-fit + focus point | done | 32 (`autofit`) | Judge the blurred-background look (48 px blur, 35 % dim) on real landscape clips; check blur speed at 1080x1920 during export (Q23) |
+| Q17 export pipeline (worker) | done | 13 (`export-pipeline`) + 4 browser (`tests/browser/export.spec.ts`, Edge) | Watch an exported MP4 on a phone (picture, Amharic text, sound, ducking); run `npm run test:browser` on the Mac with Chrome; export with real phone clips; try a browser without H.264 encoding to see the error message |
 
 ## Unverified assumptions in the code
 

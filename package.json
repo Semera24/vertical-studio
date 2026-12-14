@@ -15,7 +15,9 @@
     "spike:s3": "vite spikes/s3-audio",
     "spike:s4": "vite spikes/s4-text",
     "docs:manifest": "node scripts/update-docs.mjs",
-    "media-check": "vite src/app/media-check"
+    "media-check": "vite src/app/media-check",
+    "export-check": "vite src/app/export-check",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@fontsource/noto-sans-ethiopic": "^5.3.1",
@@ -25,6 +27,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

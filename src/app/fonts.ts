@@ -38,8 +38,17 @@ export interface FontCheck {
   result: boolean;
 }
 
-/** Loads every face and waits for all of them before returning. */
+/** The page's font set, or the worker's (an export worker draws text too). */
+export function fontSet(): FontFaceSet {
+  if (typeof document !== 'undefined') return document.fonts;
+  const g: unknown = globalThis;
+  if (typeof g === 'object' && g !== null && 'fonts' in g && g.fonts instanceof FontFaceSet) return g.fonts;
+  throw new Error('This browser has no font loading API here.');
+}
+
+/** Loads every face and waits for all of them before returning. Works in a page and in a worker. */
 export async function loadFonts(): Promise<FaceResult[]> {
+  const fonts = fontSet();
   const results: FaceResult[] = [];
   await Promise.all(
     FACES.map(async (f) => {
@@ -48,14 +57,16 @@ export async function loadFonts(): Promise<FaceResult[]> {
       let error: string | null = null;
       try {
         await face.load();
-        document.fonts.add(face);
+        fonts.add(face);
       } catch (e) {
         error = String(e);
       }
       results.push({ label: f.label, status: face.status, error, ms: performance.now() - started });
     }),
   );
-  await document.fonts.ready;
+  // Every face.load() above has already settled. In a worker, Chromium never
+  // resolves fonts.ready (seen in Q17), so it is awaited only in a page.
+  if (typeof document !== 'undefined') await fonts.ready;
   return results.sort((a, b) => a.label.localeCompare(b.label));
 }
 

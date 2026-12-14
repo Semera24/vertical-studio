@@ -6,3 +6,4 @@ export * from './tween';
 export * from './fit';
 export * from './text';
 export * from './autofit';
+export * from './null-context';

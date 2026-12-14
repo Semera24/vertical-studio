@@ -183,3 +183,22 @@ comes from the original). Only videos above 1080p get one, and only when the
 (`DEFAULT_PROXY_SETTINGS.enabled = false`). Recommended: measure scrubbing on
 the Mac with a real 4K phone clip; if it crosses the Q13 thresholds, turn the
 setting on by default there.
+
+## 15. Export chunking and retry limits (Q17)
+
+Why it matters: How much work a failure costs.
+
+Chosen (kept simple): the video is encoded in 2-second chunks (60 frames),
+each starting with a key frame. The main thread keeps every finished chunk.
+If the worker fails, one more attempt starts from the first unfinished chunk
+(2 attempts in all). Limits:
+- Kept chunks are reused only if the new encoder reports exactly the same
+  configuration (codec string and avcC bytes). Otherwise the export starts
+  again from the first chunk, which uses up the second attempt.
+- Chunks live in memory only: closing or reloading the page loses them. Saving
+  them to OPFS would allow resuming after a crash; not built.
+- Audio is re-encoded on every attempt (it takes about 50 ms for 5 s).
+- Problems a retry cannot fix (no H.264 or AAC encoder, a missing or unreadable
+  file, an unknown template) stop at once with a plain message.
+- The timing log lists only the chunks of the attempt that finished.
+Recommended: keep this until real exports show failures in practice.

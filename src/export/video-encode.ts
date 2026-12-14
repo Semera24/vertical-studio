@@ -124,3 +124,20 @@ export async function encodeFrames(options: EncodeFramesOptions): Promise<Encode
   }
   return { decoderCodec };
 }
+
+// H.264 High profile at level 4.0 (fits 1080x1920 at 30 fps), then 4.2; each
+// with hardware first. Same order as the S1 spike, which measured it.
+const H264_CODECS = ['avc1.640028', 'avc1.64002a'] as const;
+const ACCELERATIONS: readonly HardwareAcceleration[] = ['prefer-hardware', 'no-preference', 'prefer-software'];
+
+/** The first H.264 config this browser accepts, or null if it cannot encode H.264 at this size. */
+export async function pickH264Config(width: number, height: number, fps: number, bitrate: number): Promise<VideoEncoderConfig | null> {
+  if (typeof VideoEncoder === 'undefined') return null;
+  for (const codec of H264_CODECS) {
+    for (const accel of ACCELERATIONS) {
+      const config = h264Config(codec, width, height, fps, bitrate, accel);
+      if ((await probeVideoConfig(config)) === true) return config;
+    }
+  }
+  return null;
+}

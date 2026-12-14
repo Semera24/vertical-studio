@@ -1,52 +1,8 @@
 // Browser check for Q14: probing with generated media. Run with `npm run media-check`.
-import { BufferTarget, CanvasSource, Mp4OutputFormat, Output, type Rotation } from 'mediabunny';
+import { makeClip, makeImage } from '../generated-media';
 import { openOpfsCache, type MediaCache } from '../../media/cache';
 import type { MediaItem } from '../../media/model';
 import { createMediaItem, PROBE_ENTRY } from '../../media/probe';
-
-interface ClipSpec {
-  name: string;
-  width: number;
-  height: number;
-  seconds: number;
-  rotation: Rotation;
-  colour: string;
-  codec: 'avc' | 'hevc';
-}
-
-async function makeClip(spec: ClipSpec): Promise<File> {
-  const canvas = new OffscreenCanvas(spec.width, spec.height);
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('no 2d context');
-  const target = new BufferTarget();
-  const output = new Output({ format: new Mp4OutputFormat(), target });
-  const source = new CanvasSource(canvas, { codec: spec.codec, bitrate: 2_000_000, keyFrameInterval: 1 });
-  output.addVideoTrack(source, { rotation: spec.rotation, frameRate: 30 });
-  await output.start();
-  const frames = Math.round(spec.seconds * 30);
-  for (let i = 0; i < frames; i++) {
-    ctx.fillStyle = spec.colour;
-    ctx.fillRect(0, 0, spec.width, spec.height);
-    // An arrow pointing "up" in stored pixels, plus the frame number.
-    ctx.fillStyle = spec.colour === '#050505' ? '#151515' : '#ffffff';
-    ctx.font = `${Math.round(spec.height / 8)}px sans-serif`;
-    ctx.fillText(`↑ ${i}`, spec.width * 0.1, spec.height * 0.5);
-    await source.add(i / 30, 1 / 30);
-  }
-  await output.finalize();
-  const buffer = target.buffer;
-  if (!buffer) throw new Error('no output');
-  return new File([buffer], spec.name, { type: 'video/mp4' });
-}
-
-async function makeImage(name: string, w: number, h: number): Promise<File> {
-  const canvas = new OffscreenCanvas(w, h);
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('no 2d context');
-  ctx.fillStyle = '#c0392b';
-  ctx.fillRect(0, 0, w, h);
-  return new File([await canvas.convertToBlob({ type: 'image/png' })], name, { type: 'image/png' });
-}
 
 interface Expectation {
   decodable: boolean;

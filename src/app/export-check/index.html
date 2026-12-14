@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Export check</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; color: #1d1d1f; background: #fafafa; }
+      pre { background: #fff; border: 1px solid #ddd; padding: 12px; max-width: 900px; white-space: pre-wrap; }
+      #status { font-weight: 600; }
+      video { width: 270px; height: 480px; background: #111; }
+    </style>
+  </head>
+  <body>
+    <h1>Export check (Q17)</h1>
+    <p>Builds a cafe-promo-01 project from generated media, exports it in a Web Worker and checks the MP4.
+      The automated test (<code>npm run test:browser</code>) calls the same functions.</p>
+    <p>
+      <button id="run">Export 5 s and check</button>
+      <button id="retry">Retry test (fail at frame 75)</button>
+      <button id="cancel">Cancel test</button>
+      <button id="queue">Queue test (2 exports)</button>
+      <span id="status"></span>
+    </p>
+    <video id="video" controls></video>
+    <pre id="out"></pre>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

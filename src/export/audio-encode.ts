@@ -1,4 +1,4 @@
-// AudioBuffer -> WebCodecs AudioEncoder (AAC-LC) -> Mediabunny packets.
+// AudioBuffer or planar channels -> WebCodecs AudioEncoder (AAC-LC) -> Mediabunny packets.
 
 import { EncodedPacket, type EncodedAudioPacketSource } from 'mediabunny';
 import { sampleTimestampUs } from './timing';
@@ -37,9 +37,30 @@ const CHUNK_FRAMES = 4800;
  * match `config`. Every AudioData is closed after encode().
  */
 export async function encodeAudioBuffer(buffer: AudioBuffer, config: AudioEncoderConfig): Promise<EncodedAudio> {
-  if (buffer.sampleRate !== config.sampleRate || buffer.numberOfChannels !== config.numberOfChannels) {
+  const channelData = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c));
+  return encodeAudioChannels(channelData, buffer.sampleRate, config);
+}
+
+/** Counts AudioData objects, to prove every one is closed (export log). */
+export interface AudioDataCounter {
+  opened: number;
+  closed: number;
+}
+
+/**
+ * Encodes planar channels (works in a Web Worker, where AudioBuffer does not
+ * exist). Every AudioData is closed after encode().
+ */
+export async function encodeAudioChannels(
+  channelData: readonly Float32Array[],
+  sampleRate: number,
+  config: AudioEncoderConfig,
+  counter?: AudioDataCounter,
+): Promise<EncodedAudio> {
+  const length = channelData[0]?.length ?? 0;
+  if (sampleRate !== config.sampleRate || channelData.length !== config.numberOfChannels) {
     throw new Error(
-      `Audio buffer is ${buffer.sampleRate} Hz / ${buffer.numberOfChannels} ch, encoder wants ${config.sampleRate} Hz / ${config.numberOfChannels} ch.`,
+      `Audio is ${sampleRate} Hz / ${channelData.length} ch, encoder wants ${config.sampleRate} Hz / ${config.numberOfChannels} ch.`,
     );
   }
   const packets: EncodedPacket[] = [];
@@ -60,13 +81,12 @@ export async function encodeAudioBuffer(buffer: AudioBuffer, config: AudioEncode
     },
   });
 
-  const channels = buffer.numberOfChannels;
-  const channelData = Array.from({ length: channels }, (_, c) => buffer.getChannelData(c));
+  const channels = channelData.length;
   try {
     encoder.configure(config);
-    for (let offset = 0; offset < buffer.length; offset += CHUNK_FRAMES) {
+    for (let offset = 0; offset < length; offset += CHUNK_FRAMES) {
       if (encoderError) throw encoderError;
-      const frames = Math.min(CHUNK_FRAMES, buffer.length - offset);
+      const frames = Math.min(CHUNK_FRAMES, length - offset);
       const planar = new Float32Array(frames * channels);
       for (let c = 0; c < channels; c++) {
         const plane = channelData[c];
@@ -74,16 +94,18 @@ export async function encodeAudioBuffer(buffer: AudioBuffer, config: AudioEncode
       }
       const data = new AudioData({
         format: 'f32-planar',
-        sampleRate: buffer.sampleRate,
+        sampleRate,
         numberOfFrames: frames,
         numberOfChannels: channels,
-        timestamp: sampleTimestampUs(offset, buffer.sampleRate),
+        timestamp: sampleTimestampUs(offset, sampleRate),
         data: planar,
       });
+      if (counter) counter.opened++;
       try {
         encoder.encode(data);
       } finally {
         data.close();
+        if (counter) counter.closed++;
       }
     }
     await encoder.flush();
