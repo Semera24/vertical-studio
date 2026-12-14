@@ -23,3 +23,14 @@ Question: in the S3 spike's "my files" mode, how long is the video?
 Chosen (spike only): the voice length, clamped to 5–30 s; music plays once from
 0 s and is cut at the end; no fades. Code: `exportDurationS` in
 `spikes/s3-audio/src/util.ts`. In the real app the template length decides.
+
+## Safe-zone numbers (Q2)
+
+Question: what are the real TikTok, Reels and Shorts interface areas at
+1080x1920?
+
+Chosen: placeholder margins in `src/engine/safe-zones.ts`, marked UNVERIFIED
+(`SAFE_ZONES_VERIFIED = false`): TikTok top 160 / bottom 480 / left 60 / right
+140; Reels 220 / 420 / 60 / 120; Shorts 160 / 400 / 60 / 140. Templates use the
+combined (largest) margins. Recommended: requirements test T4 — upload a grid
+test video to each platform, screenshot on a phone, and replace the numbers.

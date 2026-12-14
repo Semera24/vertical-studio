@@ -1,6 +1,6 @@
 # Status
 
-**Resume from:** Q2 (engine core).
+**Resume from:** Q3 (manifest, registry, cafe-promo-01).
 
 | Task | State | Tests added | What a human still has to check |
 | --- | --- | --- | --- |
@@ -9,3 +9,4 @@
 | S2 decode | done | 8 (`s2-util`) | Mac run; real phone clips (HEVC, rotation) |
 | S4 Amharic text | done | 16 (`s4-layout`, `s4-report`) | Mac run and compare line breaks; Amharic reader checks the PNG |
 | Q1 S3 audio | done | 16 (`audio-ducking` 9, `s3-util` 7) | Run on the Mac (AAC support); listen to the MP4: voice clear, music ducks smoothly; try real voice + music files |
+| Q2 engine core | done | 47 (`engine`) | Safe-zone numbers are UNVERIFIED placeholders (T4 upload test); pixel-level determinism on a real OffscreenCanvas is checked in the Q4 gallery page, not in Vitest |

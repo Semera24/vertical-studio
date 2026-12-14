@@ -243,3 +243,24 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 **Unsure**
 - The ducking threshold, hold and lookahead (see docs/questions.md).
 - The test click is added after mixing, so it is not ducked. That is intentional: it is a sync marker, not content.
+
+## Q2. Engine core (B1)
+
+**What changed** (`src/engine/`, exported from `src/engine/index.ts`)
+- `context.ts`: `DrawContext` is a structural `Pick` of the Canvas 2D API. Real canvas and OffscreenCanvas contexts satisfy it, and tests pass a recording fake without casts. When a scene needs a new canvas member, add it here.
+- `easing.ts`: 17 easings (linear, quad, cubic, quart, sine and expo in in/out/inOut forms, plus `easeOutBack`). Each is clamped, so it returns exactly 0 at 0 and exactly 1 at 1. `EASINGS` maps names to functions, `isEasingName` checks a name, and `OVERSHOOTING_EASINGS` lists the ones that overshoot.
+- `tween.ts`: `lerp`, `progress`, `tween(t, spec)`, `keyframes(t, frames)`, and seeded random (`seededRandom` / `randomAt`, mulberry32). All are pure functions of their inputs.
+- `scene.ts`: the `Scene<I>` interface `render(ctx, t, inputs)`, plus `frameCount`, `frameTime` and `frameAtTime` (1.000 s maps to frame 30). `createRunner(scene, inputs, timeline)` draws any frame index and throws `RangeError` for an index outside the timeline. It also sets `FRAME_WIDTH/HEIGHT` and `DEFAULT_FPS`.
+- `safe-zones.ts`: per-platform margins, **marked UNVERIFIED** (`SAFE_ZONES_VERIFIED = false`), plus `safeRect`, `combinedMargins` and `rectInside`.
+- `tests/helpers/recording-ctx.ts`: a fake context that logs every call along with the style state at that moment, and `logHash`.
+- Tests (`tests/engine.test.ts`, 47):
+  - every easing's endpoints and clamping;
+  - monotonicity for every non-overshooting easing (1001 samples);
+  - tween, keyframe and seeded-random checks;
+  - frame and time mapping;
+  - determinism: frame 45 drawn twice gives the same log; frame 45 drawn after frame 90 matches the first; frames 45 and 46 differ; a stateful "leaky" scene is caught;
+  - safe-zone sanity checks.
+
+**Unfinished / unsure**
+- Build brief B1 asks for an identical *pixel* hash on an OffscreenCanvas. Vitest runs in Node, which has no canvas, so this task checks determinism at the draw-call level. The real-pixel check will be on the Q4 gallery page.
+- The safe-zone values are guesses (see docs/questions.md).
