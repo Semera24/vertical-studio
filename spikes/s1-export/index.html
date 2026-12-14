@@ -5,15 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>S1 export proof</title>
     <style>
-      body { font-family: system-ui, sans-serif; margin: 24px; display: flex; gap: 32px; color: #1d1d1f; }
-      main { max-width: 640px; }
+      body { font-family: system-ui, sans-serif; margin: 24px; display: flex; flex-wrap: wrap; gap: 32px; color: #1d1d1f; }
+      main { max-width: 680px; }
+      aside { display: flex; flex-direction: column; gap: 16px; }
       button { font-size: 15px; padding: 8px 14px; margin: 0 8px 8px 0; }
-      #preview { width: 270px; height: 480px; background: #111; border: 1px solid #ccc; }
+      #preview, #player { width: 270px; height: 480px; background: #111; border: 1px solid #ccc; }
       #status { font-weight: 600; margin: 12px 0; }
       .error { color: #b00020; }
       pre { background: #f5f5f7; padding: 12px; white-space: pre-wrap; font-size: 12px; }
-      table { border-collapse: collapse; }
-      td { padding: 2px 12px 2px 0; vertical-align: top; }
+      table { border-collapse: collapse; margin-bottom: 8px; }
+      td, th { padding: 2px 12px 2px 0; vertical-align: top; text-align: left; }
+      #report { width: 100%; height: 320px; font: 12px ui-monospace, Consolas, monospace; }
+      .caption { font-size: 12px; color: #555; }
     </style>
   </head>
   <body>
@@ -22,13 +25,38 @@
       <p>5 s, 1080×1920, 30 fps, H.264 High profile, written to MP4 with Mediabunny.</p>
       <button id="pick">1. Choose output folder</button>
       <button id="export" disabled>2. Export MP4</button>
+      <button id="bench">Run encoder benchmark</button>
       <div id="folder">No folder chosen.</div>
       <div id="status"></div>
+
+      <h2>Export</h2>
       <table id="results"></table>
+
+      <h2>Encoder benchmark</h2>
+      <p class="caption">Encodes the same 150 frames once per hardwareAcceleration setting. Nothing is saved.</p>
+      <table id="bench-table">
+        <thead><tr><th>hardwareAcceleration</th><th>Supported</th><th>Time</th><th>Size</th><th>Codec reported</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <h2>Report</h2>
+      <p class="caption">Paste this to your reviewer.</p>
+      <button id="copy">Copy report</button>
+      <textarea id="report" readonly></textarea>
+
       <h2>Encoder log</h2>
       <pre id="log"></pre>
     </main>
-    <canvas id="preview" width="270" height="480"></canvas>
+    <aside>
+      <div>
+        <div class="caption">Scene (live during export)</div>
+        <canvas id="preview" width="270" height="480"></canvas>
+      </div>
+      <div>
+        <div class="caption">Exported MP4</div>
+        <video id="player" controls playsinline></video>
+      </div>
+    </aside>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>
