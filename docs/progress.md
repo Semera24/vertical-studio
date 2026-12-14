@@ -264,3 +264,33 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 **Unfinished / unsure**
 - Build brief B1 asks for an identical *pixel* hash on an OffscreenCanvas. Vitest runs in Node, which has no canvas, so this task checks determinism at the draw-call level. The real-pixel check will be on the Q4 gallery page.
 - The safe-zone values are guesses (see docs/questions.md).
+
+## Q3. Manifest, registry and cafe-promo-01 (B2)
+
+**Dependency added:** `zod` 4.6.7 (MIT). It validates template manifests and, in Q6/Q7, music manifests and project files, with readable errors (`z.prettifyError`). The API was checked against the installed typings (`strictObject`, `discriminatedUnion`, `superRefine`, `safeParse`, `prettifyError`).
+
+**What changed**
+- **Moved** `spikes/s4-text/src/layout.ts` to `src/engine/text/layout.ts`, as the queue allows. The spike file now only re-exports it. `tests/s4-layout.test.ts` imports from the new path; all 14 tests are unchanged and pass.
+- `src/engine/text/fit.ts`: `fitText(text, spec, measure)` fits text into a measured box. Shrink in 2 px steps keeping whole words, then either shrink further (`overflow: 'shrink'`, never loses characters) or truncate at a word boundary with "…". A word is split only when `wordSplit` is true.
+- `src/engine/fit.ts`: `coverSource` (cover crop with focus point and zoom) and `containRect`.
+- `src/templates/manifest.ts`: zod schema with strict objects, so typos fail. Media, image and text slots form a discriminated union. Text slots need a `fit` box. Fixed 1080x1920 at 30 fps. Theme colours are `#rrggbb`. Duplicate slot keys are rejected. `parseManifest` returns `{ ok, manifest | error }`.
+- `src/templates/types.ts`: `MediaHandle` (a synchronous `draw(ctx, t, src, dst)` that keeps scenes pure; the preview and the exporter make sure the frame is ready), `TemplateInputs`, `emptyInputs` and `exampleInputs`.
+- `src/templates/registry.ts`: `buildRegistry` (pure: pairs `*/manifest.json` with `*/scene.ts` by folder, checks that id matches folder, and collects per-template errors without dropping good templates) and `loadRegistry` (Vite `import.meta.glob`, eager).
+- `src/templates/form.ts`: `manifestToFormFields`. For each field it produces the kind, label (humanised key), hint, file `accept` string, `tel` input mode for phone, multiline when maxLines > 1, and the maxChars hint.
+- `src/templates/cafe-promo-01/`:
+  - `manifest.json`: 4 clip slots, headline, price, logo, phone; slide transition.
+  - `layout.ts`: pure element positions inside the combined safe rectangle.
+  - `scene.ts`: clips with a slide transition, scrims, headline, price pill, phone bar, and an end card with the logo. It has the empty-slot fallbacks described in docs/questions.md. Videos are never asked for a time past their end. Clip time is continuous through transitions.
+  - `sample/inputs.json`: English, Amharic and long text.
+- Tests (`tests/templates.test.ts`, 28):
+  - schema rejections;
+  - registry, including broken templates and Windows paths;
+  - form fields;
+  - text fitting: long English headline, an over-long Amharic word never split, `፤` never starting a line, a long phone number shrunk and not cut;
+  - layout inside the safe zone for English, Amharic, long and 200-character text, and no overlap on the end card;
+  - scene: all slots empty (no text, no media, full-frame background); text only; two of four clips; a 5 s video in a 26 s slot; continuous clip time through a transition; end card with and without a logo; long and Amharic text; frame 45 before and after frame 90; balanced save/restore.
+
+**Unfinished / unsure**
+- I have not looked at the template in a browser yet. The Q4 gallery page will show it. All checks so far use the recording context with a fake fixed-width font.
+- Real video and photo handles (decode + frame cache) do not exist yet; tests use fakes. That belongs to the media/preview work (B3/B4).
+- Manifest field differences and template timing choices are listed in docs/questions.md.

@@ -8,7 +8,7 @@ import {
   wrapText,
   wrapUnits,
   type Measure,
-} from '../spikes/s4-text/src/layout';
+} from '../src/engine/text/layout';
 
 // Fake font: every grapheme is half the font size wide. Good enough to test the logic.
 const measure: Measure = (text, px) => graphemes(text).length * px * 0.5;

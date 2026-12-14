@@ -34,3 +34,39 @@ Chosen: placeholder margins in `src/engine/safe-zones.ts`, marked UNVERIFIED
 140; Reels 220 / 420 / 60 / 120; Shorts 160 / 400 / 60 / 140. Templates use the
 combined (largest) margins. Recommended: requirements test T4 — upload a grid
 test video to each platform, screenshot on a phone, and replace the numbers.
+
+## Manifest: text slots measured, not counted (Q3)
+
+Question: the requirements example limits text by `maxChars`. The task asks for
+a measured width and a line count.
+
+Chosen: every text slot has a required `fit` box `{ width, maxLines, maxPx,
+minPx, wordSplit, overflow }`. `maxChars` stays as an optional hint for the
+form's counter only. `overflow: "shrink"` (phone, price) keeps shrinking below
+`minPx`, down to 12 px, and never drops characters. `"truncate"` (headline) ends
+with "…" at a word boundary. Headlines never split a word. A single word that is
+too wide shrinks the font instead. Recommended: keep this.
+
+## Manifest field names that differ from the requirements example (Q3)
+
+- `music.default` is `null` for cafe-promo-01 because there is no music library
+  yet (Q6/B8). The example's `"warm-01.mp3"` would point at a missing file.
+- Text slots have `example` (sample text) instead of a default value. An empty
+  slot must hide its element, so a default would never be shown.
+- `transition` (family + duration) is a new top-level field so the editor can
+  swap the family from a dropdown (requirements, "Motion library").
+
+Recommended: accept these. Update docs/requirements.md if you agree.
+
+## cafe-promo-01 timing and empty clips (Q3)
+
+Chosen:
+- 30 s total: clips 0–26 s, end card 26–30 s.
+- The clips present share 26 s equally. Empty slots are skipped. With no clips,
+  a moving brand-colour background is used.
+- A video shorter than its share holds its last frame. Recommended alternative:
+  loop or slow down. This is a product decision.
+- Overlays: one at a time (taste rule). Headline 0.4–25.6 s, price pill 8–16 s,
+  phone bar 17–25.6 s. The logo appears only on the end card.
+- `zoom-push` and `wipe` currently fall back to a crossfade inside the template.
+  Q4's motion library implements them.

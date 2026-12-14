@@ -1,0 +1,39 @@
+{
+  "id": "cafe-promo-01",
+  "name": "Cafe promo, 30 s",
+  "tags": ["restaurant", "cafe", "promo"],
+  "format": { "width": 1080, "height": 1920, "fps": 30, "duration": 30 },
+  "slots": [
+    { "key": "clip1", "type": "media", "accepts": ["video", "image"], "maxDuration": 7 },
+    { "key": "clip2", "type": "media", "accepts": ["video", "image"], "maxDuration": 7 },
+    { "key": "clip3", "type": "media", "accepts": ["video", "image"], "maxDuration": 7 },
+    { "key": "clip4", "type": "media", "accepts": ["video", "image"], "maxDuration": 7 },
+    {
+      "key": "headline",
+      "type": "text",
+      "lang": ["am", "en"],
+      "maxChars": 28,
+      "fit": { "width": 820, "maxLines": 2, "maxPx": 104, "minPx": 56, "wordSplit": false, "overflow": "truncate" },
+      "example": "Selam Cafe"
+    },
+    {
+      "key": "price",
+      "type": "text",
+      "maxChars": 12,
+      "fit": { "width": 440, "maxLines": 1, "maxPx": 72, "minPx": 40, "wordSplit": false, "overflow": "shrink" },
+      "example": "120 birr"
+    },
+    { "key": "logo", "type": "image" },
+    {
+      "key": "phone",
+      "type": "text",
+      "pattern": "phone",
+      "fit": { "width": 720, "maxLines": 1, "maxPx": 60, "minPx": 36, "wordSplit": false, "overflow": "shrink" },
+      "example": "0911 23 45 67"
+    }
+  ],
+  "theme": { "primary": "#c0392b", "font": "Noto Sans Ethiopic" },
+  "transition": { "family": "slide", "duration": 0.4 },
+  "music": { "default": null, "duckUnderVoice": true },
+  "captions": { "supported": true, "style": "bold-bottom" }
+}

@@ -1,0 +1,9 @@
+{
+  "english": { "headline": "Selam Cafe", "price": "120 birr", "phone": "0911 23 45 67" },
+  "amharic": { "headline": "ሰላም ካፌ፤ ትኩስ ቡና በየቀኑ", "price": "120 ብር", "phone": "0911 23 45 67" },
+  "long": {
+    "headline": "Selam Cafe serves the freshest Ethiopian coffee in Addis Ababa every single morning, with traditional buna ceremony, warm bread, honey and friendly service for everyone who walks in",
+    "price": "1,250.00 birr per person",
+    "phone": "+251 911 234 567 / +251 922 345 678"
+  }
+}
