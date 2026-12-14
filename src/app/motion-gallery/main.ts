@@ -2,6 +2,7 @@
 // live preview of cafe-promo-01 and a real-pixel determinism check.
 // Preview timing uses performance.now(); the scenes themselves stay pure.
 
+import { CAPTION_STYLE_LIST, drawCaptions, emptyTrack, type CaptionTrack } from '../../captions';
 import type { DrawContext } from '../../engine/context';
 import { FRAME_HEIGHT, FRAME_WIDTH, createRunner } from '../../engine/scene';
 import { combinedMargins, type Rect } from '../../engine/safe-zones';
@@ -138,6 +139,18 @@ for (const m of CAMERA_MOVES) {
   addTile('camera', m.label, (ctx, loopT) => {
     const src = cameraSource(m.id, loopT / LOOP_S, LANDSCAPE.width, LANDSCAPE.height, FRAME_WIDTH, FRAME_HEIGHT);
     ctx.drawImage(LANDSCAPE, src.x, src.y, src.width, src.height, 0, 0, FRAME_WIDTH, FRAME_HEIGHT);
+  });
+}
+
+// Captions: one Amharic cue across the 2 s loop, with derived word timings.
+const CAPTION_TRACK: CaptionTrack = {
+  ...emptyTrack('am'),
+  cues: [{ id: 'c1', start: 0, end: LOOP_S, text: 'ሰላም ካፌ፤ ትኩስ ቡና በየቀኑ Coffee 120 ብር' }],
+};
+for (const style of CAPTION_STYLE_LIST) {
+  addTile('captions', style.label, (ctx, loopT) => {
+    drawPicture(ctx, PICTURE_A);
+    drawCaptions(ctx, CAPTION_TRACK, Math.min(loopT, LOOP_S - 0.001), FAMILY, style.id);
   });
 }
 

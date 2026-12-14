@@ -335,3 +335,43 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 - The price "1,250.00 birr per person" shrinks to a small size because `overflow: shrink` never cuts. It may be better to limit the price length in the form. This is a product decision.
 - I did not re-open the S4 page in a browser after moving `fonts.ts`. It type-checks, and the re-export is one line.
 - Text-out animations and the other v1 transitions (whip pan, glitch, shape reveal) are not built.
+
+## Q5. Captions (B7 without the editor UI)
+
+**What changed** (`src/captions/`, exported from `index.ts`)
+- `model.ts`:
+  - zod schemas for word, cue and track (`version: 1`, language am/en/mixed, style, cues with optional word timings);
+  - `cueAt`, `nextCueId`, `sortCues`;
+  - `cueWords`: provider words, or times derived from grapheme counts per wrap unit;
+  - `wordIndexAt`;
+  - limits: 2 lines, about 32 characters per line, minimum cue 0.3 s.
+- `edit.ts`:
+  - `cuesFromTaps`: keyboard timing. Type the lines, tap a key as each one starts.
+  - `setCueText` keeps the times (C2). `setCueTimes` is the "drag" case.
+  - `splitCue` splits at a word boundary at that word's start time. `mergeWithNext`. `shiftCues` moves cues from a time on and never goes below 0.
+  - `validateTrack` errors: empty text, bad times, overlap, past the end. Warnings: shorter than 0.3 s, long lines, more than 2 typed lines.
+- `io.ts`:
+  - JSON export/import, validated, with readable errors.
+  - SRT export (CRLF) and import. Import tolerates a BOM, LF or CRLF, `.` or `,` before milliseconds, missing indexes, position hints and `<i>/<b>/<font>` tags.
+- `styles.ts`:
+  - the five styles: plain, bold bottom (outline), word highlight (spoken word in `#f5b301`, popped 8%), boxed (dark rounded box per line), karaoke (dim words fill with the highlight colour as they are spoken);
+  - `layoutCaption`: max 2 lines inside the safe zone, above the bottom UI zone;
+  - `drawCaptions(ctx, track, t, font)`.
+- `provider.ts`: the `CaptionProvider` interface (manual, cloud or local; `requiresNetwork`; optional `transcribe`). Only `manualProvider` exists; it builds a track from typed lines and taps, offline.
+- Gallery: a "Caption styles" row.
+- Tests (`tests/captions.test.ts`, 30):
+  - cue lookup, derived word times, karaoke fill;
+  - keyboard timing (max length, untapped lines, sorting);
+  - each editing operation, including an Amharic split at a word and shifting below 0;
+  - validation errors and warnings;
+  - SRT time format, Amharic SRT round trip, messy SRT, JSON round trip with words, bad JSON;
+  - for each of the five styles and four texts (short, Amharic with ፤, 200 characters, one over-long Amharic word): at most 2 lines, inside the safe zone, above the bottom UI zone;
+  - each style draws, balances save/restore and is deterministic;
+  - nothing is drawn between cues; word highlight colours only the spoken word; karaoke fills only spoken words.
+
+**Checked in the built-in browser**: I rendered all five styles at 1080x1920 with an Amharic and Latin cue using the bundled font (bottom 280 px crop) and looked at them. The glyphs look right, the outline and box styles are readable, the highlight sits on the current word, and karaoke fills the spoken words.
+
+**Unfinished / unsure**
+- No editor UI (list view, key-tap screen); that is B3/B7. The 3-minute acceptance test cannot run yet.
+- When a provider's word list does not match the drawn words (for example after a long word is split), highlighting falls back to times derived from the text.
+- Decisions are listed in docs/questions.md.

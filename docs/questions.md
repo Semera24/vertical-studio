@@ -87,3 +87,25 @@ Chosen:
   not built yet ("part 1" only).
 
 Recommended: review these by eye in `npm run gallery` and tune the numbers there.
+
+## Captions: placement, long words, line breaks, 32 characters (Q5)
+
+Chosen:
+- All five styles sit at the bottom of the combined safe zone. The bottom of the
+  caption block is 24 px above the bottom UI zone. Width is the safe width minus
+  40 px on each side.
+- A caption word wider than the line is split between characters. This is the
+  S4 choice, and it applies to captions only; headlines never split.
+- Text beyond 2 lines is cut at the minimum size with "…", and the validator
+  warns first.
+- "About 32 characters per line" is a validator warning, not a hard limit. Line
+  breaks follow the measured width.
+- Line breaks the operator types are kept in the track and in SRT, but the
+  renderer re-wraps by width.
+- Editing a cue's text keeps its times (C2). Provider word timings are dropped
+  on a text or time edit and are re-derived by grapheme count.
+- Keyboard timing: a cue lasts until the next tap, at most 7 s. The last cue
+  lasts 3 s or until the clip ends.
+
+Recommended: test with the operator on 5 real Amharic clips (the caption
+acceptance test) and adjust.
