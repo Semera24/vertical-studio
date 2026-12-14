@@ -1,6 +1,6 @@
 # Status
 
-**Resume from:** Q8 (npm run check and README).
+**Resume from:** Q9 (final status and questions).
 
 | Task | State | Tests added | What a human still has to check |
 | --- | --- | --- | --- |
@@ -15,3 +15,4 @@
 | Q5 captions (no editor UI) | done | 30 (`captions`) | Caption acceptance test (5 Amharic clips, 3 min each) needs the editor UI (B3/B7); judge the five styles by eye in `npm run gallery` |
 | Q6 audio logic | done | 15 (`audio-logic`) | Choose real library tracks and check each licence; loudness normalisation (−14 LUFS) not built; listen to ducking on real voice-overs |
 | Q7 project files | done | 13 (`project`) | Copy a saved project folder from the Mac to the PC and open it (needs the editor, B9); real `showDirectoryPicker` folder (only OPFS was tried) |
+| Q8 check script + README | done | — | Follow the README on the Mac from a fresh clone (`npm install`, `npm run check`, `npm run gallery`) |

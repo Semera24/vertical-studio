@@ -8,11 +8,12 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "check": "npm run typecheck && npm test",
+    "gallery": "vite src/app/motion-gallery",
     "spike:s1": "vite spikes/s1-export",
     "spike:s2": "vite spikes/s2-decode",
     "spike:s3": "vite spikes/s3-audio",
-    "spike:s4": "vite spikes/s4-text",
-    "gallery": "vite src/app/motion-gallery"
+    "spike:s4": "vite spikes/s4-text"
   },
   "dependencies": {
     "@fontsource/noto-sans-ethiopic": "^5.3.1",

@@ -427,3 +427,12 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 **Unfinished / unsure**
 - Not tried with a real `showDirectoryPicker` folder on disk (the built-in browser has no picker) or by copying a folder between machines.
 - Copying media into the project folder on import is not built (B9).
+
+## Q8. `npm run check` and README
+
+**What changed**
+- `package.json`: new `check` script (`npm run typecheck && npm test`). Scripts are reordered (dev, build, typecheck, test, check, gallery, spikes).
+- `README.md`: setup (Node.js 22.12 or newer, because Vitest 5's `engines` field needs it; tested with Node 26.13), a command table (check, typecheck, test, gallery, the four spikes, dev, build), what each page shows, a folder map, how templates are added, the key rules including "commit after every finished task", and a note that there are deliberately no lint or format tools.
+- No lint tools added.
+
+**Checked**: `npm run check` passes (12 files, 217 tests). `npm run build` also passes; it builds only the placeholder app into the git-ignored `dist/`. CLAUDE.md and .github/copilot-instructions.md are still identical.
