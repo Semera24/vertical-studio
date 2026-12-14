@@ -1,10 +1,5 @@
-import {
-  BufferTarget,
-  EncodedPacket,
-  EncodedVideoPacketSource,
-  Mp4OutputFormat,
-  Output,
-} from 'mediabunny';
+import { BufferTarget, EncodedVideoPacketSource, Mp4OutputFormat, Output } from 'mediabunny';
+import { encodeFrames, h264Config, probeVideoConfig } from '../../../src/export/video-encode';
 import { renderScene, SCENE_DURATION_S, SCENE_HEIGHT, SCENE_WIDTH } from './scene';
 import {
   ACCELERATION_ORDER,
@@ -14,8 +9,6 @@ import {
   formatBytes,
   formatReport,
   FPS,
-  frameDurationUs,
-  frameTimestampUs,
   KEYFRAME_EVERY_FRAMES,
   type BenchmarkRow,
   type EncoderCandidate,
@@ -106,27 +99,10 @@ function checkEncoderSupport(): string | null {
 }
 
 function configFor(codec: string, hardwareAcceleration: HardwareAcceleration): VideoEncoderConfig {
-  return {
-    codec,
-    width: SCENE_WIDTH,
-    height: SCENE_HEIGHT,
-    bitrate: BITRATE,
-    bitrateMode: 'variable',
-    framerate: FPS,
-    hardwareAcceleration,
-    latencyMode: 'quality',
-    avc: { format: 'avc' }, // length-prefixed NAL units + avcC description, as MP4 needs
-  };
+  return h264Config(codec, SCENE_WIDTH, SCENE_HEIGHT, FPS, BITRATE, hardwareAcceleration);
 }
 
-async function isSupported(config: VideoEncoderConfig): Promise<boolean | string> {
-  try {
-    const result = await VideoEncoder.isConfigSupported(config);
-    return result.supported === true;
-  } catch (error) {
-    return String(error);
-  }
-}
+const isSupported = probeVideoConfig;
 
 /** Probes every candidate once per page load and logs each result. */
 async function ensureProbed(): Promise<void> {
@@ -158,70 +134,29 @@ async function encodeScene(config: VideoEncoderConfig, label: string): Promise<E
   output.addVideoTrack(videoSource, { frameRate: FPS });
   await output.start();
 
-  // The encoder callback cannot be awaited, so packets are chained in order.
-  let writeChain: Promise<void> = Promise.resolve();
-  let encoderError: unknown = null;
-  let decoderCodec = '(none reported)';
-  let sentDecoderConfig = false;
-
-  const encoder = new VideoEncoder({
-    output: (chunk, meta) => {
-      const packet = EncodedPacket.fromEncodedChunk(chunk);
-      let packetMeta: EncodedVideoChunkMetadata | undefined;
-      if (!sentDecoderConfig && meta?.decoderConfig) {
-        packetMeta = meta;
-        sentDecoderConfig = true;
-        decoderCodec = meta.decoderConfig.codec;
-      }
-      writeChain = writeChain.then(() => videoSource.add(packet, packetMeta));
-    },
-    error: (error) => {
-      encoderError = error;
-    },
-  });
-
-  const canvas = new OffscreenCanvas(SCENE_WIDTH, SCENE_HEIGHT);
-  const ctx = canvas.getContext('2d');
   const started = performance.now();
+  let decoderCodec: string;
   try {
-    if (!ctx) throw new Error('Could not create a 2D context on OffscreenCanvas.');
-    encoder.configure(config);
-
-    for (let i = 0; i < TOTAL_FRAMES; i++) {
-      if (encoderError) throw encoderError;
-
-      // Keep the encoder queue short so memory stays flat.
-      while (encoder.encodeQueueSize > 4) {
-        await new Promise<void>((resolve) => encoder.addEventListener('dequeue', () => resolve(), { once: true }));
-      }
-
-      renderScene(ctx, i / FPS);
-      const frame = new VideoFrame(canvas, {
-        timestamp: frameTimestampUs(i),
-        duration: frameDurationUs(i),
-      });
-      try {
-        encoder.encode(frame, { keyFrame: i % KEYFRAME_EVERY_FRAMES === 0 });
-      } finally {
-        frame.close();
-      }
-
-      if (i % 10 === 0 && previewCtx) {
-        previewCtx.drawImage(canvas, 0, 0, previewCanvas.width, previewCanvas.height);
-      }
-      setStatus(`${label}: frame ${i + 1} / ${TOTAL_FRAMES}…`);
-    }
-
-    await encoder.flush();
-    if (encoderError) throw encoderError;
-    await writeChain;
+    // Shared pipeline in src/export/video-encode.ts (moved there for S3).
+    ({ decoderCodec } = await encodeFrames({
+      source: videoSource,
+      config,
+      fps: FPS,
+      totalFrames: TOTAL_FRAMES,
+      keyFrameEvery: KEYFRAME_EVERY_FRAMES,
+      render: (ctx, i) => renderScene(ctx, i / FPS),
+      onFrame: (i, canvas) => {
+        if (i % 10 === 0 && previewCtx) {
+          previewCtx.drawImage(canvas, 0, 0, previewCanvas.width, previewCanvas.height);
+        }
+        setStatus(`${label}: frame ${i + 1} / ${TOTAL_FRAMES}…`);
+      },
+    }));
     videoSource.close();
     await output.finalize();
   } catch (error) {
     await output.cancel();
     throw error;
-  } finally {
-    if (encoder.state !== 'closed') encoder.close();
   }
   const encodeMs = performance.now() - started;
 

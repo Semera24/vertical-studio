@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>S3 audio proof</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; display: flex; flex-wrap: wrap; gap: 32px; color: #1d1d1f; }
+      main { max-width: 680px; }
+      aside { display: flex; flex-direction: column; gap: 16px; }
+      button { font-size: 15px; padding: 8px 14px; margin: 0 8px 8px 0; }
+      fieldset { margin: 12px 0; }
+      label { display: block; margin: 4px 0; }
+      #player { width: 270px; height: 480px; background: #111; border: 1px solid #ccc; }
+      #status { font-weight: 600; margin: 12px 0; }
+      .error { color: #b00020; }
+      pre { background: #f5f5f7; padding: 12px; white-space: pre-wrap; font-size: 12px; }
+      table { border-collapse: collapse; margin-bottom: 8px; }
+      td, th { padding: 2px 12px 2px 0; vertical-align: top; text-align: left; }
+      #report { width: 100%; height: 360px; font: 12px ui-monospace, Consolas, monospace; }
+      .caption { font-size: 12px; color: #555; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>S3 audio proof</h1>
+      <p>
+        Mixes a voice and a music track in an OfflineAudioContext, ducks the music while the voice is active,
+        encodes AAC-LC 48 kHz stereo 128 kbps with AudioEncoder and writes it with the S1 video into one MP4.
+        Frame 30 (t = 1.000 s) is white.
+      </p>
+      <div id="aac"></div>
+      <fieldset>
+        <legend>Sources</legend>
+        <label><input type="radio" name="mode" value="test" checked /> Test mode: generated voice, music and a click at exactly 1.000 s (5 s video)</label>
+        <label><input type="radio" name="mode" value="files" /> My files (video lasts as long as the voice, 5–30 s; no sync measurement)</label>
+        <label>Voice: <input type="file" id="voice-file" accept="audio/*" /></label>
+        <label>Music: <input type="file" id="music-file" accept="audio/*" /></label>
+      </fieldset>
+      <button id="export">Export MP4</button>
+      <a id="save" hidden>Save MP4</a>
+      <div id="status"></div>
+
+      <h2>Result</h2>
+      <table id="results"></table>
+
+      <h2>Report</h2>
+      <p class="caption">Paste this to your reviewer.</p>
+      <button id="copy">Copy report</button>
+      <textarea id="report" readonly></textarea>
+
+      <h2>Log</h2>
+      <pre id="log"></pre>
+    </main>
+    <aside>
+      <div>
+        <div class="caption">Exported MP4</div>
+        <video id="player" controls playsinline></video>
+      </div>
+    </aside>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

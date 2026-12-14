@@ -206,3 +206,40 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 - The safe-zone numbers are placeholders, not checked against TikTok, Reels or Shorts.
 - I chose to split an over-long word between characters. Alternatives are shrinking it or truncating it with "…". This is a product choice for B7 (captions) and the templates.
 - Caption limits: I enforced "max 2 lines" and did not enforce "about 32 characters per line" (requirements C3). The caption lines here are 17 and 20 characters.
+
+## Q1. S3 audio proof
+
+**What I built**
+- Shared code moved into `src/` (S1 now imports it; S1 behaviour unchanged):
+  - `src/export/timing.ts`: frame and sample timestamps in µs. `spikes/s1-export/src/util.ts` now wraps these (same signatures, S1 tests unchanged).
+  - `src/export/video-encode.ts`: `h264Config`, `probeVideoConfig`, `encodeFrames` (canvas → VideoFrame → VideoEncoder → `EncodedVideoPacketSource`; queue ≤ 4; every frame closed). This is S1's old `encodeScene` loop. S1's `main.ts` now calls it.
+  - `src/export/audio-encode.ts`: `AAC_CONFIG` (mp4a.40.2, 48 kHz, 2 ch, 128 kbps), `probeAudioConfig`, `encodeAudioBuffer` (AudioBuffer → 0.1 s `AudioData` chunks, f32-planar → AudioEncoder; every AudioData closed), `writeAudioPackets` (decoder config on the first packet).
+  - `src/media/audio-levels.ts`: peak and RMS in dBFS.
+  - `src/media/audio-ducking.ts`: window RMS → voice detection with hold → slew-limited gain curve in dB at 5 ms steps, with lookahead. Q6 builds on this.
+- `spikes/s3-audio` (`npm run spike:s3`):
+  - Probes AAC on load. If not supported, export is disabled and the report says so. There is no Opus fallback.
+  - Test mode uses a generated voice (160 Hz buzz in bursts at 1.5–2.5 s and 3.0–4.2 s), a generated music chord and a 4 ms 3 kHz click centred at exactly 1.000 s. File mode takes your own voice and music files (decoded at 48 kHz).
+  - Mixing happens in an `OfflineAudioContext` at 48 kHz stereo. The music goes through a GainNode driven by `setValueCurveAtTime(curve)`. The voice is mono and is up-mixed to both channels.
+  - The S1 scene is imported from `spikes/s1-export/src/scene.ts`, except frame 30 (t = 1.000 s), which is solid white.
+  - Audio and video packets are fed to one Mediabunny `Output` at the same time (`Promise.all`).
+  - After export, the page decodes the MP4 again: the click is found in the audio (first difference, 2 ms energy peak) and the flash in the video (mean luma of frames 0.8–1.2 s). It reports the offset.
+  - Video player, "Save MP4" link, Copy report.
+- No dependency added.
+
+**Results on this machine** (Windows 11, built-in Chromium 156)
+- AAC-LC 48 kHz stereo 128 kbps: **supported**.
+- Test mode export: 5 s, total 2.0 s (mix 8 ms, AAC encode 61 ms, 235 packets), 1.75 MB, video avc1.640028, audio mp4a.40.2.
+- **Sync: PASS, +0.1 ms.** The click was decoded at 1.0001 s and the flash frame at 1.0000 s. Both tracks start at 0.000 s in the file, so I saw no AAC priming offset. The player reports a length of 5.013 s, because the audio is padded to a whole 1024-sample AAC frame.
+- Ducking: voice detected in 52% of windows; music gain reached −12.0 dB.
+- Levels: voice peak −9.2 / RMS −21.0 dBFS; music peak −10.5 / RMS −18.2 dBFS; mix with click peak −3.4 / RMS −18.4 dBFS. My first run used a click with peak 0.9, which pushed the mix to +0.6 dBFS. I lowered the click to 0.5.
+- The `<video>` element played the file and decoded both audio and video bytes.
+- I re-ran the S1 benchmark after the refactor. File sizes matched earlier runs (1.65 / 1.65 / 1.74 MB).
+
+**Not tested**
+- The Mac.
+- Listening. I did not hear the output, so a human should check that the ducking sounds smooth.
+- Real voice and music files (file mode). The real Save download and clipboard were not tried.
+
+**Unsure**
+- The ducking threshold, hold and lookahead (see docs/questions.md).
+- The test click is added after mixing, so it is not ducked. That is intentional: it is a sync marker, not content.

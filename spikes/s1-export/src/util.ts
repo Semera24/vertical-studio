@@ -1,10 +1,16 @@
 // Pure helpers for the S1 spike. Kept free of browser APIs so Vitest can test them.
 
+import {
+  frameDurationUs as sharedFrameDurationUs,
+  frameTimestampUs as sharedFrameTimestampUs,
+} from '../../../src/export/timing';
+import type { HardwareAcceleration } from '../../../src/export/video-encode';
+
+export type { HardwareAcceleration };
+
 export const FPS = 30;
 export const BITRATE = 8_000_000;
 export const KEYFRAME_EVERY_FRAMES = 60; // one key frame every 2 s
-
-export type HardwareAcceleration = 'prefer-hardware' | 'no-preference' | 'prefer-software';
 
 export interface EncoderCandidate {
   codec: string;
@@ -37,14 +43,14 @@ export function encoderCandidates(): EncoderCandidate[] {
   return out;
 }
 
-/** Timestamp of a frame in microseconds, as WebCodecs expects. Integer, no drift. */
+/** Timestamp of a frame in microseconds. Shared code lives in src/export/timing.ts. */
 export function frameTimestampUs(frameIndex: number, fps: number = FPS): number {
-  return Math.round((frameIndex * 1_000_000) / fps);
+  return sharedFrameTimestampUs(frameIndex, fps);
 }
 
-/** Duration of a frame in microseconds. Uses the gap to the next timestamp so the sum is exact. */
+/** Duration of a frame in microseconds. Shared code lives in src/export/timing.ts. */
 export function frameDurationUs(frameIndex: number, fps: number = FPS): number {
-  return frameTimestampUs(frameIndex + 1, fps) - frameTimestampUs(frameIndex, fps);
+  return sharedFrameDurationUs(frameIndex, fps);
 }
 
 export function formatBytes(bytes: number): string {
