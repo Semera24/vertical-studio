@@ -1,8 +1,6 @@
 # Status
 
-**Resume from:** the Q1–Q9 queue is finished. Next: settle docs/questions.md
-(at least 1–5), then start B3 (editor screen). Nothing has been pushed: `main`
-is 11 commits ahead of `origin/main` (S2, S4, Q1–Q9).
+**Resume from:** Q11 (review notes) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
 
 `npm run check`: 12 test files, **217 tests, all passing**. `npm run build` passes.
 Everything was run on Windows 11 in the Claude desktop app's built-in browser
@@ -23,6 +21,7 @@ Everything was run on Windows 11 in the Claude desktop app's built-in browser
 | Q7 project files | done | 13 (`project`) | Copy a project folder from the Mac to the PC and open it (needs B9); try a real picked folder (only OPFS was tried) |
 | Q8 check script + README | done | — | Follow the README from a fresh clone on the Mac |
 | Q9 final status and questions | done | — | Read docs/questions.md and answer in order |
+| Q10 safe-zone presets | done | 10 (`safe-zones`) + 3 rewritten (`engine`) | The presets are third-party measurements, not official values: still upload a test video (T4) and look on a phone |
 
 ## Unverified assumptions in the code
 
@@ -44,3 +43,15 @@ preview and export of templates, the B7 caption editor UI, B8 loudness and the
 real music library, B9 projects, brand kits and the template gallery, B10
 showcase mode, B11 the other nine templates, text-out animations and the
 remaining v1 transitions (whip pan, glitch, shape reveal).
+
+## Old tests changed because behaviour legitimately changed
+
+### Q10: safe-zone presets replaced the placeholder margins
+
+| Test | Old expectation | New expectation | Why |
+| --- | --- | --- | --- |
+| `engine.test.ts` › safe zones › "are marked unverified" | `SAFE_ZONES_VERIFIED` is `false` | renamed "record where the numbers come from": `SAFE_ZONE_SOURCE` says "not official pixel values" and "2026-12-15" | The placeholder flag no longer exists. The numbers are now recorded third-party measurements with a source note, which is the honest state. |
+| `engine.test.ts` › "the combined rect fits inside every platform rect" | `safeRect()` (the combined margins of 3 platforms) inside each platform rect | renamed "the universal rect fits inside every preset and clears the TikTok rail": `safeRect('universal')` inside all 5 presets and clear of TikTok's blocked rail | `safeRect()` now means the universal preset. Same idea (the default zone is safe everywhere), plus the new blocked-rail check. |
+| `engine.test.ts` › "every platform rect is inside the frame" | 3 platforms; bottom margin **greater than** top | 5 presets; bottom **greater than or equal to** top | The new "messaging" preset has 60 px on every side, so bottom equals top. |
+| `captions.test.ts` › styles | safe rect = combined margins; bottom UI = `1920 - combinedMargins().bottom` | safe rect = universal; bottom UI = `1920 - 672` | Captions now lay out in the universal zone. The new zone is stricter, so this is a tighter check. |
+| `templates.test.ts` › layout | `safeRect()` | `safeRect('universal')` | Same rect as the new default; written out to make it explicit. |

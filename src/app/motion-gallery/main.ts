@@ -5,7 +5,7 @@
 import { CAPTION_STYLE_LIST, drawCaptions, emptyTrack, type CaptionTrack } from '../../captions';
 import type { DrawContext } from '../../engine/context';
 import { FRAME_HEIGHT, FRAME_WIDTH, createRunner } from '../../engine/scene';
-import { combinedMargins, type Rect } from '../../engine/safe-zones';
+import { coveredRects, DEFAULT_SAFE_ZONE, safeRect } from '../../engine/safe-zones';
 import { cameraSource, CAMERA_MOVES, drawTextIn, drawTransition, TEXT_ANIMS, TRANSITIONS, isTransitionId } from '../../motion';
 import { manifest, scene } from '../../templates/cafe-promo-01/scene';
 import sample from '../../templates/cafe-promo-01/sample/inputs.json';
@@ -192,15 +192,11 @@ function currentInputs(): TemplateInputs {
 function drawSafeOverlay(ctx: DrawContext): void {
   ctx.save();
   ctx.fillStyle = 'rgba(255, 0, 80, 0.18)';
-  const m = combinedMargins();
-  ctx.fillRect(0, 0, FRAME_WIDTH, m.top);
-  ctx.fillRect(0, FRAME_HEIGHT - m.bottom, FRAME_WIDTH, m.bottom);
-  ctx.fillRect(0, m.top, m.left, FRAME_HEIGHT - m.top - m.bottom);
-  ctx.fillRect(FRAME_WIDTH - m.right, m.top, m.right, FRAME_HEIGHT - m.top - m.bottom);
+  for (const r of coveredRects(DEFAULT_SAFE_ZONE)) ctx.fillRect(r.x, r.y, r.width, r.height);
   ctx.strokeStyle = 'rgba(255,255,255,0.8)';
   ctx.setLineDash([12, 10]);
   ctx.lineWidth = 3;
-  const r: Rect = { x: m.left, y: m.top, width: FRAME_WIDTH - m.left - m.right, height: FRAME_HEIGHT - m.top - m.bottom };
+  const r = safeRect(DEFAULT_SAFE_ZONE);
   ctx.strokeRect(r.x, r.y, r.width, r.height);
   ctx.restore();
 }

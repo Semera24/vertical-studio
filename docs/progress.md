@@ -447,3 +447,29 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
   - what is not started.
 - `docs/questions.md` reordered by priority (1 = affects the most work): safe zones, ducking, manifest fields, measured text slots, captions, cafe-promo-01 timing (now also the long-price note), music library, project files, motion details, S3 file mode. Each has a "Why it matters" line.
 - The queue stops here as instructed. Nothing pushed.
+
+## Q10. Safe-zone presets
+
+**What changed**
+- `src/engine/safe-zones.ts` was rewritten around named presets held as data (`SAFE_ZONE_PRESETS`):
+  - universal: top 288, bottom 672, left 120, right 192;
+  - tiktok: 240 / 660 / 120 / 120, plus a blocked right rail 180 px wide from y = 840 to the bottom;
+  - reels: 270 / 670 / 65 / 120;
+  - shorts: 288 / 672 / 48 / 192;
+  - messaging: 60 on every side.
+- The code records `SAFE_ZONE_SOURCE`: "Third-party measurements of platform UI templates, not official pixel values. Recorded 2026-12-15."
+- New helpers: `DEFAULT_SAFE_ZONE = 'universal'`, `safeRect(preset)`, `rectIsSafe` (inside and clear of blocked rects), `rectsOverlap`, `coveredRects` (for overlays). The old `SAFE_MARGINS`, `PLATFORMS` and `SAFE_ZONES_VERIFIED` were removed.
+- cafe-promo-01 now lays out in the universal zone (768 x 960 at x 120, y 288). The old area was 880 x 1220, so:
+  - headline fit width 820 → 720 and phone 720 → 660 in its manifest;
+  - headline top +24; price pill 400 px above the zone bottom; phone 140 px above it;
+  - end card: logo 300 → 240 at the top of the zone, gaps 60 → 40, headline at +160 when there is no logo.
+- Captions now use the universal zone too (text width 688 px, bottom 24 px above y 1248).
+- The gallery overlay draws the universal preset's covered areas.
+- New tests (`tests/safe-zones.test.ts`, 10):
+  - the exact preset numbers;
+  - default = universal = 768 x 960;
+  - a box inside TikTok's margins is still blocked by the rail;
+  - the cafe text boxes (clip phase, end card with and without logo) and every caption style's area are inside the universal zone with English, Amharic and a 360-character headline, including captions drawn by the real `drawCaptions`.
+- Three old engine tests were rewritten and two test files point at the universal rect. Old and new expectations are listed in docs/status.md.
+
+**Checked by eye** in the gallery: English at 9 s, long text at 20 s, and the end card with long and with Amharic text all sit inside the dashed universal box.

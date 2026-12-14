@@ -25,7 +25,7 @@ import {
   wordIndexAt,
   type CaptionTrack,
 } from '../src/captions';
-import { combinedMargins, rectInside, safeRect } from '../src/engine/safe-zones';
+import { rectInside, safeRect, SAFE_ZONE_PRESETS } from '../src/engine/safe-zones';
 import type { Measure } from '../src/engine/text/layout';
 import { RecordingContext } from './helpers/recording-ctx';
 
@@ -192,8 +192,8 @@ describe('import and export', () => {
 });
 
 describe('styles', () => {
-  const safe = safeRect();
-  const bottomUi = 1920 - combinedMargins().bottom;
+  const safe = safeRect('universal');
+  const bottomUi = 1920 - SAFE_ZONE_PRESETS.universal.margins.bottom;
   const texts = ['ሰላም', AMHARIC.cues[1]?.text ?? '', 'ቡና '.repeat(67), 'እንኳንደህናመጣችሁወደሰላምካፌበጣምእናመሰግናለንእንኳንደህናመጣችሁ'];
 
   it('lists exactly the five required styles', () => {

@@ -3,7 +3,7 @@
 // words may be split between characters (captions only; never headlines).
 
 import type { DrawContext } from '../engine/context';
-import { combinedMargins, marginsToRect, type Rect } from '../engine/safe-zones';
+import { DEFAULT_SAFE_ZONE, safeRect, type Rect } from '../engine/safe-zones';
 import { fitText, type TextFit } from '../engine/text/fit';
 import { wrapUnits, type Measure } from '../engine/text/layout';
 import type { CaptionStyleId } from '../templates/manifest';
@@ -40,8 +40,8 @@ export function captionStyle(id: CaptionStyleId): CaptionStyle {
   return style;
 }
 
-/** The caption area: the safe zone's width minus padding, bottom-aligned above the bottom UI zone. */
-const SAFE: Rect = marginsToRect(combinedMargins());
+/** The caption area: the universal safe zone's width minus padding, bottom-aligned above the bottom UI zone. */
+const SAFE: Rect = safeRect(DEFAULT_SAFE_ZONE);
 export const CAPTION_PAD_X = 40;
 export const CAPTION_BOTTOM = SAFE.y + SAFE.height - 24;
 export const CAPTION_WIDTH = SAFE.width - 2 * CAPTION_PAD_X;

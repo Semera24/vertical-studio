@@ -178,7 +178,7 @@ describe('text fitting', () => {
 });
 
 describe('cafe-promo-01 layout', () => {
-  const safe = safeRect();
+  const safe = safeRect('universal');
   const cases: Array<[string, Record<string, string>]> = [
     ['english', sample.english],
     ['amharic', sample.amharic],

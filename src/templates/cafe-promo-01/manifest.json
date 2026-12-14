@@ -13,7 +13,7 @@
       "type": "text",
       "lang": ["am", "en"],
       "maxChars": 28,
-      "fit": { "width": 820, "maxLines": 2, "maxPx": 104, "minPx": 56, "wordSplit": false, "overflow": "truncate" },
+      "fit": { "width": 720, "maxLines": 2, "maxPx": 104, "minPx": 56, "wordSplit": false, "overflow": "truncate" },
       "example": "Selam Cafe"
     },
     {
@@ -28,7 +28,7 @@
       "key": "phone",
       "type": "text",
       "pattern": "phone",
-      "fit": { "width": 720, "maxLines": 1, "maxPx": 60, "minPx": 36, "wordSplit": false, "overflow": "shrink" },
+      "fit": { "width": 660, "maxLines": 1, "maxPx": 60, "minPx": 36, "wordSplit": false, "overflow": "shrink" },
       "example": "0911 23 45 67"
     }
   ],

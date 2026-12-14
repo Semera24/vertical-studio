@@ -7,12 +7,13 @@ import {
   frameCount,
   keyframes,
   OVERSHOOTING_EASINGS,
-  PLATFORMS,
   progress,
   randomAt,
   rectInside,
-  SAFE_MARGINS,
-  SAFE_ZONES_VERIFIED,
+  SAFE_ZONE_IDS,
+  SAFE_ZONE_PRESETS,
+  SAFE_ZONE_SOURCE,
+  rectIsSafe,
   safeRect,
   seededRandom,
   tween,
@@ -149,22 +150,26 @@ describe('runner', () => {
 });
 
 describe('safe zones', () => {
-  it('are marked unverified', () => {
-    expect(SAFE_ZONES_VERIFIED).toBe(false);
+  it('record where the numbers come from', () => {
+    expect(SAFE_ZONE_SOURCE).toContain('not official pixel values');
+    expect(SAFE_ZONE_SOURCE).toContain('2026-12-15');
   });
 
-  it('the combined rect fits inside every platform rect', () => {
-    const all = safeRect();
-    for (const p of PLATFORMS) expect(rectInside(all, safeRect(p))).toBe(true);
+  it('the universal rect fits inside every preset and clears the TikTok rail', () => {
+    const universal = safeRect('universal');
+    for (const id of SAFE_ZONE_IDS) {
+      expect(rectInside(universal, safeRect(id))).toBe(true);
+      expect(rectIsSafe(universal, id)).toBe(true);
+    }
   });
 
-  it('every platform rect is inside the frame', () => {
-    for (const p of PLATFORMS) {
-      const r = safeRect(p);
+  it('every preset rect is inside the frame', () => {
+    for (const id of SAFE_ZONE_IDS) {
+      const r = safeRect(id);
       expect(r.width).toBeGreaterThan(0);
       expect(r.height).toBeGreaterThan(0);
       expect(rectInside(r, { x: 0, y: 0, width: 1080, height: 1920 })).toBe(true);
-      expect(SAFE_MARGINS[p].bottom).toBeGreaterThan(SAFE_MARGINS[p].top);
+      expect(SAFE_ZONE_PRESETS[id].margins.bottom).toBeGreaterThanOrEqual(SAFE_ZONE_PRESETS[id].margins.top);
     }
   });
 });

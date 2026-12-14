@@ -1,14 +1,14 @@
 // Where every element of cafe-promo-01 goes. Pure: measured text in, rectangles
 // and lines out, so tests can check that everything stays in the safe zone.
 
-import { combinedMargins, marginsToRect, type Rect } from '../../engine/safe-zones';
+import { DEFAULT_SAFE_ZONE, safeRect, type Rect } from '../../engine/safe-zones';
 import type { Measure } from '../../engine/text/layout';
 import { fitText, type TextFit, type TextFitSpec } from '../../engine/text/fit';
 
 export const LINE_HEIGHT = 1.2;
 
-/** Safe rectangle used by this template: the combined (strictest) platform margins. */
-export const SAFE: Rect = marginsToRect(combinedMargins());
+/** Safe rectangle used by this template: the "universal" preset (fits TikTok, Reels and Shorts). */
+export const SAFE: Rect = safeRect(DEFAULT_SAFE_ZONE);
 export const SAFE_CENTRE_X = SAFE.x + SAFE.width / 2;
 
 export interface TextBlock {
@@ -66,26 +66,26 @@ function pill(text: string | undefined, spec: TextFitSpec, measure: Measure, cen
 /** Positions while the clips play (headline at the top, pills lower down). */
 export function clipLayout(text: CafeText, specs: CafeFitSpecs, measure: Measure): CafeLayout {
   return {
-    headline: block(text.headline, specs.headline, measure, SAFE_CENTRE_X, SAFE.y + 40),
-    price: pill(text.price, specs.price, measure, SAFE_CENTRE_X, SAFE.y + SAFE.height - 420, 40, 16),
-    phone: pill(text.phone, specs.phone, measure, SAFE_CENTRE_X, SAFE.y + SAFE.height - 150, 48, 22, 600),
+    headline: block(text.headline, specs.headline, measure, SAFE_CENTRE_X, SAFE.y + 24),
+    price: pill(text.price, specs.price, measure, SAFE_CENTRE_X, SAFE.y + SAFE.height - 400, 40, 16),
+    phone: pill(text.phone, specs.phone, measure, SAFE_CENTRE_X, SAFE.y + SAFE.height - 140, 48, 22, 600),
     logoBox: null,
   };
 }
 
-export const LOGO_SIZE = 300;
+export const LOGO_SIZE = 240;
 
 /** Positions on the end card: logo, headline, price and phone stacked and centred. */
 export function endCardLayout(text: CafeText, specs: CafeFitSpecs, measure: Measure, hasLogo: boolean): CafeLayout {
-  const logoBox = hasLogo ? { x: SAFE_CENTRE_X - LOGO_SIZE / 2, y: SAFE.y + 120, width: LOGO_SIZE, height: LOGO_SIZE } : null;
-  const headlineTop = logoBox ? logoBox.y + logoBox.height + 60 : SAFE.y + 260;
+  const logoBox = hasLogo ? { x: SAFE_CENTRE_X - LOGO_SIZE / 2, y: SAFE.y + 24, width: LOGO_SIZE, height: LOGO_SIZE } : null;
+  const headlineTop = logoBox ? logoBox.y + logoBox.height + 40 : SAFE.y + 160;
   const headline = block(text.headline, specs.headline, measure, SAFE_CENTRE_X, headlineTop);
-  const afterHeadline = headline ? headline.rect.y + headline.rect.height + 60 : headlineTop;
+  const afterHeadline = headline ? headline.rect.y + headline.rect.height + 40 : headlineTop;
   return {
     logoBox,
     headline,
     price: pill(text.price, specs.price, measure, SAFE_CENTRE_X, afterHeadline, 40, 16),
-    phone: pill(text.phone, specs.phone, measure, SAFE_CENTRE_X, SAFE.y + SAFE.height - 150, 48, 22, 600),
+    phone: pill(text.phone, specs.phone, measure, SAFE_CENTRE_X, SAFE.y + SAFE.height - 140, 48, 22, 600),
   };
 }
 
