@@ -17,7 +17,8 @@
     "docs:manifest": "node scripts/update-docs.mjs",
     "media-check": "vite src/app/media-check",
     "export-check": "vite src/app/export-check",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "benchmark": "node scripts/benchmark.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-ethiopic": "^5.3.1",

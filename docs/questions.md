@@ -314,3 +314,19 @@ Chosen:
 Recommended: try the recap with a real wedding card's worth of phone clips
 (question 13) and decide whether "middle of the clip" is the right part, or
 whether the operator should pick the moment.
+
+## 23. What the performance record proves (Q23)
+
+Why it matters: the 3-minute export target (30 s video on the ZBook) is a release gate.
+
+Measured (docs/performance.md, 2026-12-15): three 30 s cafe-promo-01 exports from
+generated media in headless Edge 159 on the HP ZBook Studio G7 took 9.7–10.5 s,
+well under 180 s. Chosen: the slowest run decides; the page heap is reported as
+a lower bound (the export worker and GPU memory are not visible to the page).
+Not covered: real phone footage (4K HEVC, high bitrate) decodes much slower than
+generated clips; the headless browser picked the Intel GPU, not the Quadro; the
+Mac has not been measured at all.
+Recommended: run `npm run benchmark` once with real phone clips swapped in (or time
+a real export in the editor), and once on the MacBook M1 (target there: under
+6 minutes), before treating the target as met in practice.
+

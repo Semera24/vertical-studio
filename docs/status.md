@@ -1,8 +1,8 @@
 # Status
 
-**Resume from:** Q23 (performance record) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
+**Resume from:** Q24 (finish: README, final status table, questions in priority order) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
 
-`npm run check`: 25 test files, **408 tests, all passing**. `npm run build` passed at Q8.
+`npm run check`: 26 test files, **413 tests, all passing**. `npm run build` passed at Q8.
 `npm run test:browser` (Playwright, headless Microsoft Edge 159 already on this PC): **4 tests, all passing**.
 **Proxy decision (Q13):** proxies are **optional** and used only for clips above 1080p.
 S2 measured a 4K average seek of 83.5 ms (threshold 150 ms) and sequential decode of
@@ -40,6 +40,7 @@ Everything was run on Windows 11 in the Claude desktop app's built-in browser
 | Q20 template gallery + brand kits | done | 13 (`brand-kit`: model, library, prefill, export spec, gallery filter and preview loop); checked by hand in the built-in browser | Create a kit with a real client logo through the form's file picker (only a generated logo was saved, through code); look at the gallery with more templates (only one exists until Q22); copy a project to the Mac (kits stay behind, question 19) |
 | Q21 showcase mode | done | 13 (`showcase`: matching rule, missing logo, one photo, no photos, too many, 200-character Amharic name, export spec, Ken Burns in the cafe scene, watermark coverage) + 1 (`editor-store` watermark flag); checked by hand in the built-in browser with generated images | Build a showcase from a real logo and real phone photos and judge the camera moves and the watermark on a phone; time it end to end (F14: under 3 minutes); try the missing-logo / one-photo cases in the browser (only unit-tested) |
 | Q22 three more templates | done | 34 (`templates-q22`: per template a golden draw-call log at fixed frames, three edge cases, safe zone in English, Amharic and the long sample, taste rule, determinism, clip windows; recap length, export length and selection rule) | Judge the three looks by eye in the gallery and with real media; the golden logs only prove the drawing did not change, not that it looks good; try Auto-fill with many real wedding clips |
+| Q23 performance record | done | 5 (`bench-report`: target value, median, slowest run decides, no claim without runs or for a short video, report contents and no Mac claim); `npm run benchmark` run 3 times on the ZBook | Re-run `npm run benchmark` with real phone clips (generated media decode much faster); time a real export in the editor window (headless Edge used the Intel GPU); measure on the Mac (nothing claimed) |
 
 ## Unverified assumptions in the code
 

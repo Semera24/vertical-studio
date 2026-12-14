@@ -602,3 +602,13 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 - `src/templates/selection.ts`: the documented automatic selection rule (question 22); editor action `clip/autofill` and an "Auto-fill from the bin" button on the strip.
 - Tests: `tests/templates-q22.test.ts` (34). Golden logs in `tests/golden/<id>.json` (SHA-256 and line count of the RecordingContext log per fixed frame); `UPDATE_GOLDEN=1` rewrites them. The docs test caught the new manifest fields without examples; fixed.
 - Browser check: the gallery shows 4 templates with live previews (filters: restaurant 2, event 1, product 1); an event recap from generated media: Auto-fill filled 4 slots, length 30 s; export took 10.2 s, 1080x1920, 30.0 s; frames at 0.5–2 s are the purple title card, 2.9 s the crossfade into the first clip, 8 s a clip with the Amharic names pill, 28.5 s the closing card with the phone.
+
+## Q23. Performance record
+
+- `src/app/benchmark/` (page): builds a 30 s cafe-promo-01 project from generated media (two 1080x1920 clips, a 1920x1080 clip with a 90° rotation tag, a 3024x4032 photo, a logo, Amharic text, voice + ducked music) and exports it through the real Q17 pipeline (`renderMix` → `buildExportSpec` → `runExport`), recording time, size, frames and the sampled peak page heap; `window.benchmark.run(runs, durationS)`.
+- `src/bench/report.ts` (pure, no imports): `verdict` (the slowest run decides; never "met" for no runs or a video under 30 s), `median`, `performanceMarkdown`.
+- `scripts/benchmark.mjs` and `npm run benchmark`: starts Vite on port 5194, runs the page 3 times in the installed browser (headless, Playwright; Edge on Windows), reads CPU, cores, RAM and OS from Node `os` and writes `docs/performance.md`. `BENCH_LABEL` names the machine; `BROWSER_CHANNEL` and `BENCH_RUNS` as usual. No new dependency (Vite and @playwright/test were already there).
+- Result on this HP ZBook Studio G7 (i9-10885H, 32 GB, Edge 159): 9.97 / 10.46 / 9.70 s, 7.93 MB, 900 frames; target under 180 s **met** with generated media. No claim about the Mac.
+- Tests: `tests/bench-report.test.ts` (5).
+- Question 23 (what this does not prove: real footage, GPU choice, the Mac).
+
