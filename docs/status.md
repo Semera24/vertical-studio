@@ -1,8 +1,8 @@
 # Status
 
-**Resume from:** Q18 (editor screen) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
+**Resume from:** Q19 (startup checks and diagnostics) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
 
-`npm run check`: 20 test files, **319 tests, all passing**. `npm run build` passed at Q8.
+`npm run check`: 21 test files, **336 tests, all passing**. `npm run build` passed at Q8.
 `npm run test:browser` (Playwright, headless Microsoft Edge 159 already on this PC): **4 tests, all passing**.
 **Proxy decision (Q13):** proxies are **optional** and used only for clips above 1080p.
 S2 measured a 4K average seek of 83.5 ms (threshold 150 ms) and sequential decode of
@@ -35,6 +35,7 @@ Everything was run on Windows 11 in the Claude desktop app's built-in browser
 | Q15 proxy generation | done | 8 (`proxy`); browser check `npm run media-check` › proxy: 15/15 | Look at a proxy frame next to the original (upright, same framing); time a real 4K phone clip; scrub with proxies on the Mac |
 | Q16 auto-fit + focus point | done | 32 (`autofit`) | Judge the blurred-background look (48 px blur, 35 % dim) on real landscape clips; check blur speed at 1080x1920 during export (Q23) |
 | Q17 export pipeline (worker) | done | 13 (`export-pipeline`) + 4 browser (`tests/browser/export.spec.ts`, Edge) | Watch an exported MP4 on a phone (picture, Amharic text, sound, ducking); run `npm run test:browser` on the Mac with Chrome; export with real phone clips; try a browser without H.264 encoding to see the error message |
+| Q18 editor screen | done | 17 (`editor-store`: store reducer, export blockers, slot-to-strip mapping, reorder, trim) ; checked by hand in the built-in browser | Use it with real phone clips and a real logo; drag-and-drop reorder with a mouse (only the ◀ ▶ buttons and keyboard were driven here); play back on the Mac (8 GB) and watch for dropped frames; media files are not copied into the project folder yet (question 16) |
 
 ## Unverified assumptions in the code
 
@@ -52,7 +53,7 @@ Each of these is marked where it lives. None has been checked against reality.
 
 ## Not started (outside this queue)
 
-B3 editor screen, B4 proxies and the media pipeline (real `MediaHandle`s), B5–B6
+B4 proxies and the media pipeline (real `MediaHandle`s), B5–B6
 preview and export of templates, the B7 caption editor UI, B8 loudness and the
 real music library, B9 projects, brand kits and the template gallery, B10
 showcase mode, B11 the other nine templates, text-out animations and the

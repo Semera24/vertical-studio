@@ -202,3 +202,27 @@ If the worker fails, one more attempt starts from the first unfinished chunk
   file, an unknown template) stop at once with a plain message.
 - The timing log lists only the chunks of the attempt that finished.
 Recommended: keep this until real exports show failures in practice.
+
+## 16. Where imported media files live (Q18)
+
+Why it matters: A project folder should be complete on its own (copy it to the Mac and open it).
+
+Chosen (safest for now): the editor keeps imported files in memory for the
+session only. project.json records each file's name and a planned path
+`media/<safe-name>`, but **the file is not copied into the project folder**.
+After a reload the bin shows "Not loaded: add the file again"; adding a file
+with the same name re-links it. Export is disabled until every used file is
+loaded. Marked in `src/app/editor/services.ts` (`importFiles`).
+Recommended: copy each imported file into `<project>/media/` when the project
+lives in a real picked folder (B9), and keep only the cache in OPFS.
+
+## 17. Editor preview without sound; project storage (Q18)
+
+Why it matters: The operator may expect to hear the music while previewing.
+
+Chosen: the preview plays pictures only (no audio); the exported MP4 has the
+full mix. The project is saved to browser storage (OPFS `projects/current`),
+one project at a time, autosaved 0.8 s after the last change. Picking a real
+folder and several projects come with B9 (Q20).
+Recommended: add preview audio (an `AudioContext` scheduled from the playhead)
+after v1 if operators ask for it.

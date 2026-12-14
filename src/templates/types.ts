@@ -33,7 +33,17 @@ export interface TemplateInputs {
   transition: Manifest['transition'];
 }
 
-export type TemplateScene = Scene<TemplateInputs>;
+/** When a media slot is on screen, for the editor's timeline strip. */
+export interface ClipWindow {
+  slotKey: string;
+  startS: number;
+  endS: number;
+}
+
+export interface TemplateScene extends Scene<TemplateInputs> {
+  /** Optional: when each filled media slot plays. Without it the editor shows equal shares. */
+  clipWindows?(inputs: TemplateInputs): ClipWindow[];
+}
 
 /** Inputs with every slot empty and the manifest's theme and transition. */
 export function emptyInputs(manifest: Manifest): TemplateInputs {

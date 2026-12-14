@@ -238,6 +238,9 @@ function textOf(inputs: TemplateInputs): CafeText {
 
 export const scene: TemplateScene = {
   id: 'cafe-promo-01',
+  clipWindows(inputs) {
+    return activeClips(inputs).map((c) => ({ slotKey: c.key, startS: c.start, endS: c.start + c.length }));
+  },
   render(ctx, t, inputs) {
     ctx.save();
     const measure = measureWith(ctx, 700, inputs.theme.font);

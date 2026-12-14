@@ -36,7 +36,7 @@ function toRotation(r: number): Rotation {
   return r === 90 || r === 180 || r === 270 ? r : 0;
 }
 
-export async function openVideoHandle(file: Blob, trimStartS: number, counts: FrameCounts): Promise<PreparedHandle> {
+export async function openVideoHandle(file: Blob, trimStartS: number, counts: FrameCounts, trimEndS?: number): Promise<PreparedHandle> {
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const track = await input.getPrimaryVideoTrack();
   if (!track) {
@@ -54,6 +54,8 @@ export async function openVideoHandle(file: Blob, trimStartS: number, counts: Fr
   const lastFrameTime = Math.max(first, end - 1 / 120);
   const fileDuration = end - first;
   const trim = Math.min(Math.max(0, trimStartS), Math.max(0, fileDuration - 1 / 30));
+  // The used part ends at trimEndS (if set and after the in point) or at the file end.
+  const usedEnd = trimEndS !== undefined && trimEndS > trim ? Math.min(fileDuration, trimEndS) : fileDuration;
 
   let reader: AsyncGenerator<VideoSample, void, unknown> | null = null;
   let current: VideoSample | null = null;
@@ -87,9 +89,9 @@ export async function openVideoHandle(file: Blob, trimStartS: number, counts: Fr
     kind: 'video',
     width: track.displayWidth,
     height: track.displayHeight,
-    durationS: Math.max(0, fileDuration - trim),
+    durationS: Math.max(0, usedEnd - trim),
     async prepare(t) {
-      const ts = Math.min(lastFrameTime, first + trim + Math.max(0, t));
+      const ts = Math.min(lastFrameTime, first + Math.min(usedEnd - 1 / 120, trim + Math.max(0, t)));
       if (current && covers(current, ts)) return;
       const behind = current === null || ts < current.timestamp || ts - current.timestamp > MAX_SKIP_S;
       if (behind || !reader) {

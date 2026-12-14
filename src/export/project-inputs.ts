@@ -52,7 +52,9 @@ export function buildExportSpec(project: Project, manifest: Manifest, files: Fil
     const kind = item.kind === 'video' ? 'video' : 'image';
     if (slot.type === 'media' && !slot.accepts.includes(kind)) return { ok: false, error: `Slot "${slot.label ?? slot.key}" does not take a ${kind}.` };
     if (item.kind === 'audio') return { ok: false, error: `Slot "${slot.label ?? slot.key}" has a sound file; it needs a picture or a clip.` };
-    media.push({ slotKey: slot.key, kind, file, name: item.originalName ?? item.path, trimStartS: value?.kind === 'media' ? (value.trimStartS ?? 0) : 0 });
+    const input: ExportMediaInput = { slotKey: slot.key, kind, file, name: item.originalName ?? item.path, trimStartS: value?.kind === 'media' ? (value.trimStartS ?? 0) : 0 };
+    if (value?.kind === 'media' && value.trimEndS !== undefined) input.trimEndS = value.trimEndS;
+    media.push(input);
     if (value?.kind === 'media' && value.focus) focus[slot.key] = value.focus;
   }
   if (missing.length > 0) return { ok: false, error: `These files are missing, so the video cannot be exported: ${missing.join(', ')}.` };

@@ -92,7 +92,7 @@ async function run(jobId: number, spec: ExportSpec, audio: AudioPayload, startCh
     const requests = new Map<string, number>();
     for (const m of spec.media) {
       try {
-        const h = m.kind === 'video' ? await openVideoHandle(m.file, m.trimStartS, frameCounts) : await openImageHandle(m.file);
+        const h = m.kind === 'video' ? await openVideoHandle(m.file, m.trimStartS, frameCounts, m.trimEndS) : await openImageHandle(m.file);
         handles.push(h);
         prepared.set(m.slotKey, h);
         media[m.slotKey] = h;

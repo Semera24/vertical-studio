@@ -13,6 +13,8 @@ export interface ExportMediaInput {
   name: string;
   /** Seconds skipped at the start of a video clip. */
   trimStartS: number;
+  /** End of the used part (seconds from the file start); undefined = to the end. */
+  trimEndS?: number;
 }
 
 export interface ExportSpec {

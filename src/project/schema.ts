@@ -43,6 +43,8 @@ export const slotValueSchema = z.discriminatedUnion('kind', [
     focus: focusSchema.optional(),
     /** Seconds skipped at the start of a video clip. */
     trimStartS: z.number().min(0).optional(),
+    /** Where the used part of a video clip ends, in seconds from the file start (Q18). */
+    trimEndS: z.number().positive().optional(),
   }),
   z.strictObject({ kind: z.literal('text'), value: z.string() }),
 ]);
