@@ -7,7 +7,7 @@ import { DEFAULT_SAFE_ZONE, safeRect, type Rect } from '../engine/safe-zones';
 import { fitText, type TextFit } from '../engine/text/fit';
 import { wrapUnits, type Measure } from '../engine/text/layout';
 import type { CaptionStyleId } from '../templates/manifest';
-import { cueAt, cueWords, MAX_LINES, wordIndexAt, type CaptionTrack, type Cue, type Word } from './model';
+import { cueAt, estimateWordTimes, MAX_LINES, wordIndexAt, type CaptionTrack, type Cue, type Word } from './model';
 
 export interface CaptionStyle {
   id: CaptionStyleId;
@@ -109,14 +109,16 @@ function fontString(weight: number, px: number, family: string): string {
 
 /**
  * Word timings that match the drawn words one to one. Provider words are used
- * only when their count matches the drawn units; otherwise times are derived
- * from the text, so a highlight never lands on the wrong word.
+ * only when they are the same words as the drawn ones (same count and same
+ * text, ignoring spaces). Otherwise (a split long word, "…", or a provider
+ * that tokenised differently) the times are estimated over the drawn words
+ * themselves, so a highlight never lands on the wrong word.
  */
 export function wordsForLayout(cue: Cue, layout: CaptionLayout): Word[] {
-  const drawn = layout.lines.reduce((n, l) => n + l.words.length, 0);
-  const words = cueWords(cue);
-  if (words.length === drawn) return words;
-  return cueWords({ ...cue, words: undefined });
+  const drawn = layout.lines.flatMap((l) => l.words.map((w) => w.text));
+  const provider = cue.words ?? [];
+  const same = provider.length === drawn.length && provider.every((w, i) => w.text.trim() === (drawn[i] ?? '').trim());
+  return same ? provider : estimateWordTimes(drawn, cue.start, cue.end);
 }
 
 /** 0..1: how much of word i is spoken at t (karaoke fill). */

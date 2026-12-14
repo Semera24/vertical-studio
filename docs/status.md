@@ -1,6 +1,6 @@
 # Status
 
-**Resume from:** Q11 (review notes) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
+**Resume from:** Q12 (docs) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
 
 `npm run check`: 12 test files, **217 tests, all passing**. `npm run build` passes.
 Everything was run on Windows 11 in the Claude desktop app's built-in browser
@@ -22,6 +22,7 @@ Everything was run on Windows 11 in the Claude desktop app's built-in browser
 | Q8 check script + README | done | — | Follow the README from a fresh clone on the Mac |
 | Q9 final status and questions | done | — | Read docs/questions.md and answer in order |
 | Q10 safe-zone presets | done | 10 (`safe-zones`) + 3 rewritten (`engine`) | The presets are third-party measurements, not official values: still upload a test video (T4) and look on a phone |
+| Q11 review notes + word-timing fallback | done | 5 (`captions`) | — |
 
 ## Unverified assumptions in the code
 
@@ -55,3 +56,32 @@ remaining v1 transitions (whip pan, glitch, shape reveal).
 | `engine.test.ts` › "every platform rect is inside the frame" | 3 platforms; bottom margin **greater than** top | 5 presets; bottom **greater than or equal to** top | The new "messaging" preset has 60 px on every side, so bottom equals top. |
 | `captions.test.ts` › styles | safe rect = combined margins; bottom UI = `1920 - combinedMargins().bottom` | safe rect = universal; bottom UI = `1920 - 672` | Captions now lay out in the universal zone. The new zone is stricter, so this is a tighter check. |
 | `templates.test.ts` › layout | `safeRect()` | `safeRect('universal')` | Same rect as the new default; written out to make it explicit. |
+
+### Q4: the Q3 test "keeps clip time continuous through a transition"
+
+This is the exact change made in commit `8f72d13` (Q4) to `tests/templates.test.ts`. It has not been changed since.
+
+```diff
+@@ -289,7 +289,9 @@ describe('cafe-promo-01 scene', () => {
+     inputs.media['clip2'] = fakeMedia('clip2', calls, 'video');
+     for (let i = 360; i < 420; i++) render(inputs, i / 30); // around the 13 s cut
+     const clip2 = calls.filter((c) => c.key === 'clip2').map((c) => c.t);
+-    expect(clip2[0]).toBeCloseTo(0, 5);
++    // The transition starts at 12.6 s (frame 378). At p = 0 clip2 is fully off-screen and not
++    // drawn, so its first draw is frame 379, which is local time 1/30 s.
++    expect(clip2[0]).toBeCloseTo(1 / 30, 5);
+     for (let i = 1; i < clip2.length; i++) expect((clip2[i] ?? 0) - (clip2[i - 1] ?? 0)).toBeCloseTo(1 / 30, 5);
+   });
+```
+
+**Why the new expectation is correct, in plain words.**
+- The test records each time the template asks clip 2 for a picture, and at which point in clip 2.
+- Clip 2's own clock starts (0 s) at the first frame of the slide transition, frame 378. At that frame the transition is 0% done, so clip 2 sits fully below the bottom edge of the picture. Nobody can see it.
+- Before Q4, the template's own transition code drew clip 2 there anyway. Since Q4 the shared motion library skips layers that are fully off-screen.
+- So the first picture asked of clip 2 is at frame 379, which is exactly 1/30 s into clip 2. The video still starts from its beginning; the first frame is simply invisible.
+- The part of the test that matters was not touched: every later frame is exactly 1/30 s after the one before, so clip 2 never jumps or repeats.
+
+### Q11: the word-timing fallback test found a real bug (fixed; no test changed)
+
+- **Old behaviour.** `wordsForLayout` used the provider's word timings whenever their *count* matched the number of drawn words. An over-long word split into 2 drawn pieces, with a provider list that also had 2 words, took the provider's unrelated times.
+- **Fix.** Provider times are used only when the words are the same words (same count and same text). Otherwise times are estimated over the drawn words themselves with the new `estimateWordTimes`, which is contiguous, starts and ends exactly at the cue's times, and gives every word a positive length.

@@ -473,3 +473,9 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 - Three old engine tests were rewritten and two test files point at the universal rect. Old and new expectations are listed in docs/status.md.
 
 **Checked by eye** in the gallery: English at 9 s, long text at 20 s, and the end card with long and with Amharic text all sit inside the dashed universal box.
+
+## Q11. Review notes and word-timing fallback test
+
+- docs/status.md now shows the exact diff of the Q3 test changed in Q4, with a plain explanation. The test itself was not touched.
+- New tests in `tests/captions.test.ts` (5) cover `wordsForLayout` when the provider's words do not match the drawn words: too few, too many, 12 words in 0.3 s, and one over-long Amharic word that is split when drawn. The estimated times must start exactly at the cue start, end exactly at the cue end, be contiguous and strictly increasing, and give every word a positive length. A fifth test checks that matching provider words are kept.
+- **Bug found and fixed:** the over-long-word case failed because the old rule compared only the word *count*. `src/captions/model.ts` gains `estimateWordTimes(units, start, end)`, which `cueWords` now uses. `src/captions/styles.ts` › `wordsForLayout` now uses provider times only when count and text match, and otherwise estimates over the drawn pieces.

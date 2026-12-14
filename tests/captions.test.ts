@@ -23,7 +23,9 @@ import {
   validateTrack,
   wordFill,
   wordIndexAt,
+  wordsForLayout,
   type CaptionTrack,
+  type Cue,
 } from '../src/captions';
 import { rectInside, safeRect, SAFE_ZONE_PRESETS } from '../src/engine/safe-zones';
 import type { Measure } from '../src/engine/text/layout';
@@ -245,5 +247,48 @@ describe('styles', () => {
     drawCaptions(ctx, t, 1.5, 'x');
     const filled = ctx.log.filter((l) => l.startsWith('fillText') && l.includes(`{${JSON.stringify(HIGHLIGHT)}|`)).map((l) => /fillText\("([^"]*)"/.exec(l)?.[1]);
     expect(filled).toEqual(['ሰላም ', 'ካፌ ']);
+  });
+});
+
+describe('word-timing fallback in wordsForLayout (Q11)', () => {
+  const style = CAPTION_STYLE_LIST[2] ?? CAPTION_STYLE_LIST[0];
+  if (!style) throw new Error('no styles');
+
+  /** Cues whose provider words do not match the drawn words, so the estimate is used. */
+  const cases: Array<[string, Cue]> = [
+    ['provider gave too few words', { id: 'a', start: 1.25, end: 4.5, text: 'ሰላም ካፌ፤ ትኩስ ቡና በየቀኑ', words: [{ text: 'ሰላም ካፌ፤', start: 1.25, end: 2 }] }],
+    ['provider gave too many words', { id: 'b', start: 0, end: 2, text: 'Coffee 120 ብር', words: [{ text: 'Cof', start: 0, end: 0.5 }, { text: 'fee', start: 0.5, end: 1 }, { text: '120', start: 1, end: 1.5 }, { text: 'ብር', start: 1.5, end: 2 }] }],
+    ['many words in a very short cue', { id: 'c', start: 10, end: 10.3, text: 'a b c d e f g h i j k l', words: [] }],
+    ['one over-long Amharic word', { id: 'd', start: 3, end: 7, text: 'እንኳንደህናመጣችሁወደሰላምካፌበጣምእናመሰግናለንእንኳንደህናመጣችሁ', words: [{ text: 'x', start: 3, end: 4 }, { text: 'y', start: 4, end: 7 }] }],
+  ];
+
+  for (const [name, cue] of cases) {
+    it(`estimates timings that are monotonic, cover the cue exactly and are never zero-length (${name})`, () => {
+      const layout = layoutCaption(cue.text, style, measure);
+      if (!layout) throw new Error('no layout');
+      const words = wordsForLayout(cue, layout);
+      expect(words.length).toBeGreaterThan(0);
+      // The provider's timings were not used.
+      expect(words).not.toEqual(cue.words);
+      expect(words[0]?.start).toBe(cue.start);
+      expect(words.at(-1)?.end).toBe(cue.end);
+      for (let i = 0; i < words.length; i++) {
+        const w = words[i];
+        if (!w) continue;
+        expect(w.end - w.start).toBeGreaterThan(0);
+        const next = words[i + 1];
+        if (next) {
+          expect(next.start).toBe(w.end); // contiguous: no gap, no overlap
+          expect(next.start).toBeGreaterThan(w.start);
+        }
+      }
+    });
+  }
+
+  it('uses the provider timings when they match the drawn words', () => {
+    const cue: Cue = { id: 'e', start: 0, end: 3, text: 'ሰላም ካፌ ቡና', words: [{ text: 'ሰላም ', start: 0, end: 1 }, { text: 'ካፌ ', start: 1, end: 2.2 }, { text: 'ቡና', start: 2.2, end: 3 }] };
+    const layout = layoutCaption(cue.text, style, measure);
+    if (!layout) throw new Error('no layout');
+    expect(wordsForLayout(cue, layout)).toEqual(cue.words);
   });
 });

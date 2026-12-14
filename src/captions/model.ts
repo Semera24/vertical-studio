@@ -62,25 +62,35 @@ export function cueAt(track: CaptionTrack, t: number): Cue | undefined {
 }
 
 /**
+ * Shares the time from `start` to `end` between `units` in proportion to each
+ * unit's grapheme count (at least 1). The result is contiguous, starts exactly
+ * at `start`, ends exactly at `end`, and every unit gets a positive duration
+ * when end > start.
+ */
+export function estimateWordTimes(units: readonly string[], start: number, end: number): Word[] {
+  const weights = units.map((u) => Math.max(1, graphemes(u.trim()).length));
+  const total = weights.reduce((a, b) => a + b, 0);
+  const span = end - start;
+  const words: Word[] = [];
+  let acc = 0;
+  let from = start;
+  units.forEach((u, i) => {
+    acc += weights[i] ?? 1;
+    const to = i === units.length - 1 ? end : start + (span * acc) / total;
+    words.push({ text: u, start: from, end: to });
+    from = to;
+  });
+  return words;
+}
+
+/**
  * Word timings for a cue. Uses the provider's words if present; otherwise
- * splits the text into wrap units (a word with its punctuation) and shares the
- * cue's time in proportion to each word's grapheme count.
+ * splits the text into wrap units (a word with its punctuation) and estimates
+ * their times with estimateWordTimes.
  */
 export function cueWords(cue: Cue): Word[] {
   if (cue.words && cue.words.length > 0) return cue.words;
-  const units = wrapUnits(cue.text.trim()).units;
-  const weights = units.map((u) => Math.max(1, graphemes(u.trim()).length));
-  const total = weights.reduce((a, b) => a + b, 0);
-  const span = cue.end - cue.start;
-  const words: Word[] = [];
-  let acc = 0;
-  units.forEach((u, i) => {
-    const start = cue.start + (span * acc) / total;
-    acc += weights[i] ?? 1;
-    const end = i === units.length - 1 ? cue.end : cue.start + (span * acc) / total;
-    words.push({ text: u, start, end });
-  });
-  return words;
+  return estimateWordTimes(wrapUnits(cue.text.trim()).units, cue.start, cue.end);
 }
 
 /** Index of the word being spoken at t (the last word whose start ≤ t), or -1 before the first. */
