@@ -159,7 +159,9 @@ function TemplateCard({ entry, theme, onPick }: { entry: TemplateEntry; theme: R
           </span>
         ))}
       </div>
-      <div className="muted">{m.format.duration} s · {m.slots.filter((s) => s.type === 'media').length} clips</div>
+      <div className="muted">
+        {m.format.variable ? `${m.format.variable.minDuration}–${m.format.duration}` : m.format.duration} s · up to {m.slots.filter((s) => s.type === 'media').length} clips
+      </div>
       {error && <div className="bad">Preview failed: {error}</div>}
       <button className="primary" onClick={onPick}>
         Use this template

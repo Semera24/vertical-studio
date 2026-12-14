@@ -1,0 +1,9 @@
+{
+  "english": { "headline": "Handwoven Gabi", "price": "1,800 birr", "phone": "0911 23 45 67" },
+  "amharic": { "headline": "በእጅ የተሸመነ ጋቢ", "price": "1,800 ብር", "phone": "0911 23 45 67" },
+  "long": {
+    "headline": "Handwoven cotton gabi with a hand-embroidered tibeb border, made in Shiro Meda by a family of weavers who have worked the loom for three generations and still dye every single thread by hand",
+    "price": "12,500.00 birr each",
+    "phone": "+251 911 234 567 / +251 922 345 678"
+  }
+}

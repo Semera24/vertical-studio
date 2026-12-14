@@ -447,6 +447,9 @@ function Strip({ state, store, template }: { state: EditorState; store: Store; t
       <div className="strip-head">
         <h2>Clips fill the template slots in order</h2>
         <span className="muted">Drag to reorder · click a clip to trim and set its focus</span>
+        <button className="small" onClick={() => store.dispatch({ type: 'clip/autofill' })} title="Uses every usable clip in the bin, in order; skips clips under 1 s; spreads the choice when there are more clips than slots">
+          Auto-fill from the bin
+        </button>
       </div>
       <div
         className="strip-track"

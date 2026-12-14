@@ -1,0 +1,261 @@
+{
+  "id": "event-recap-01",
+  "name": "Event recap (wedding, graduation), 30–45 s",
+  "tags": [
+    "event",
+    "recap",
+    "wedding",
+    "graduation"
+  ],
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 45,
+    "variable": {
+      "minDuration": 30,
+      "fixedS": 6,
+      "perClipS": 2.5
+    }
+  },
+  "slots": [
+    {
+      "key": "clip1",
+      "type": "media",
+      "label": "Clip 1",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip2",
+      "type": "media",
+      "label": "Clip 2",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip3",
+      "type": "media",
+      "label": "Clip 3",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip4",
+      "type": "media",
+      "label": "Clip 4",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip5",
+      "type": "media",
+      "label": "Clip 5",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip6",
+      "type": "media",
+      "label": "Clip 6",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip7",
+      "type": "media",
+      "label": "Clip 7",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip8",
+      "type": "media",
+      "label": "Clip 8",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip9",
+      "type": "media",
+      "label": "Clip 9",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip10",
+      "type": "media",
+      "label": "Clip 10",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip11",
+      "type": "media",
+      "label": "Clip 11",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip12",
+      "type": "media",
+      "label": "Clip 12",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip13",
+      "type": "media",
+      "label": "Clip 13",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip14",
+      "type": "media",
+      "label": "Clip 14",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip15",
+      "type": "media",
+      "label": "Clip 15",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "clip16",
+      "type": "media",
+      "label": "Clip 16",
+      "accepts": [
+        "video",
+        "image"
+      ]
+    },
+    {
+      "key": "headline",
+      "type": "text",
+      "label": "Names or event title",
+      "lang": [
+        "am",
+        "en"
+      ],
+      "maxChars": 32,
+      "fit": {
+        "width": 720,
+        "maxLines": 2,
+        "maxPx": 100,
+        "minPx": 52,
+        "wordSplit": false,
+        "overflow": "truncate"
+      },
+      "example": "Hana & Dawit"
+    },
+    {
+      "key": "date",
+      "type": "text",
+      "label": "Date or place",
+      "lang": [
+        "am",
+        "en"
+      ],
+      "maxChars": 30,
+      "fit": {
+        "width": 640,
+        "maxLines": 1,
+        "maxPx": 52,
+        "minPx": 30,
+        "wordSplit": false,
+        "overflow": "shrink"
+      },
+      "example": "12 January 2027 · Addis Ababa"
+    },
+    {
+      "key": "closing",
+      "type": "text",
+      "label": "Closing line",
+      "lang": [
+        "am",
+        "en"
+      ],
+      "maxChars": 40,
+      "fit": {
+        "width": 700,
+        "maxLines": 2,
+        "maxPx": 76,
+        "minPx": 40,
+        "wordSplit": false,
+        "overflow": "truncate"
+      },
+      "example": "Thank you for celebrating with us"
+    },
+    {
+      "key": "logo",
+      "type": "image",
+      "label": "Studio logo"
+    },
+    {
+      "key": "phone",
+      "type": "text",
+      "label": "Studio phone",
+      "pattern": "phone",
+      "fit": {
+        "width": 600,
+        "maxLines": 1,
+        "maxPx": 52,
+        "minPx": 30,
+        "wordSplit": false,
+        "overflow": "shrink"
+      },
+      "example": "0911 23 45 67"
+    }
+  ],
+  "theme": {
+    "primary": "#7d3c98",
+    "secondary": "#f9e79f",
+    "font": "Noto Sans Ethiopic"
+  },
+  "transition": {
+    "id": "crossfade",
+    "duration": 0.3
+  },
+  "music": {
+    "default": null,
+    "duckUnderVoice": true
+  },
+  "captions": {
+    "supported": false,
+    "style": "bold-bottom"
+  }
+}

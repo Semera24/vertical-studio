@@ -1,0 +1,40 @@
+{
+  "id": "product-closeup-01",
+  "name": "Product close-up with price, 15 s",
+  "tags": ["product", "craft", "shop", "showcase"],
+  "format": { "width": 1080, "height": 1920, "fps": 30, "duration": 15 },
+  "slots": [
+    { "key": "photo1", "type": "media", "label": "Close-up 1", "accepts": ["image", "video"], "maxDuration": 5 },
+    { "key": "photo2", "type": "media", "label": "Close-up 2", "accepts": ["image", "video"], "maxDuration": 5 },
+    { "key": "photo3", "type": "media", "label": "Close-up 3", "accepts": ["image", "video"], "maxDuration": 5 },
+    {
+      "key": "headline",
+      "type": "text",
+      "label": "Product name",
+      "lang": ["am", "en"],
+      "maxChars": 32,
+      "fit": { "width": 740, "maxLines": 2, "maxPx": 72, "minPx": 40, "wordSplit": false, "overflow": "truncate" },
+      "example": "Handwoven Gabi"
+    },
+    {
+      "key": "price",
+      "type": "text",
+      "required": false,
+      "maxChars": 14,
+      "fit": { "width": 520, "maxLines": 1, "maxPx": 84, "minPx": 40, "wordSplit": false, "overflow": "shrink" },
+      "example": "1,800 birr"
+    },
+    { "key": "logo", "type": "image" },
+    {
+      "key": "phone",
+      "type": "text",
+      "pattern": "phone",
+      "fit": { "width": 600, "maxLines": 1, "maxPx": 56, "minPx": 30, "wordSplit": false, "overflow": "shrink" },
+      "example": "0911 23 45 67"
+    }
+  ],
+  "theme": { "primary": "#1e8449", "secondary": "#f6efe6", "font": "Noto Sans Ethiopic" },
+  "transition": { "id": "slide-left", "duration": 0.4 },
+  "music": { "default": null, "duckUnderVoice": true },
+  "captions": { "supported": false, "style": "bold-bottom" }
+}

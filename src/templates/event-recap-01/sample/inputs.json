@@ -1,0 +1,20 @@
+{
+  "english": {
+    "headline": "Hana & Dawit",
+    "date": "12 January 2027 · Addis Ababa",
+    "closing": "Thank you for celebrating with us",
+    "phone": "0911 23 45 67"
+  },
+  "amharic": {
+    "headline": "ሐና እና ዳዊት",
+    "date": "ጥር 3 ቀን 2019 · አዲስ አበባ",
+    "closing": "ከእኛ ጋር ስላከበራችሁ እናመሰግናለን",
+    "phone": "0911 23 45 67"
+  },
+  "long": {
+    "headline": "The graduating class of 2027 of the Addis Ababa University College of Natural and Computational Sciences celebrates four long years of work, friendship, coffee and late nights together",
+    "date": "Saturday 12 January 2027 at the Millennium Hall, Bole, Addis Ababa",
+    "closing": "Thank you to every parent, teacher, friend and neighbour who came to celebrate with us on this wonderful day",
+    "phone": "+251 911 234 567 / +251 922 345 678"
+  }
+}

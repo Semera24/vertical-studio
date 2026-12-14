@@ -32,6 +32,10 @@ const FALLBACK_EXAMPLES: Record<string, Json> = {
   'slots[text].required': false,
   'slots[text].pattern': 'phone',
   'theme.secondary': '#f5b301',
+  // From event-recap-01 (cafe-promo-01 has a fixed length).
+  'format.variable.minDuration': 30,
+  'format.variable.fixedS': 6,
+  'format.variable.perClipS': 2.5,
 };
 
 // Largest safe integer: zod writes it as the maximum of .int(); not a real limit.

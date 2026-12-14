@@ -1,0 +1,9 @@
+{
+  "english": { "headline": "Habesha Kitchen", "price": "250 birr", "phone": "0911 23 45 67" },
+  "amharic": { "headline": "ሐበሻ ኪችን፤ ትኩስ ጥብስ", "price": "250 ብር", "phone": "0911 23 45 67" },
+  "long": {
+    "headline": "Habesha Kitchen serves special tibs, kitfo, shiro and fresh injera every day of the week with a traditional coffee ceremony after every single meal for the whole family and all of your friends too",
+    "price": "1,250.00 birr per plate",
+    "phone": "+251 911 234 567 / +251 922 345 678"
+  }
+}

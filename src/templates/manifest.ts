@@ -78,7 +78,15 @@ export const manifestSchema = z
         height: z.literal(1920).describe('Output height in pixels.'),
         fps: z.literal(30).describe('Frames per second.'),
         /** Seconds. */
-        duration: z.number().positive().max(180).describe('Video length in seconds.'),
+        duration: z.number().positive().max(180).describe('Video length in seconds (the longest, when the length is variable).'),
+        variable: z
+          .strictObject({
+            minDuration: z.number().positive().describe('Shortest video, seconds.'),
+            fixedS: z.number().min(0).describe('Seconds that do not depend on the clips (title and end card).'),
+            perClipS: z.number().positive().describe('Seconds added per filled media slot.'),
+          })
+          .optional()
+          .describe('Optional: the length follows the number of filled clips, clamped between minDuration and duration.'),
       })
       .describe('Output format; only 1080x1920 at 30 fps is allowed.'),
     slots: z.array(slotSchema).min(1).describe('What the operator fills in; keys must be unique.'),

@@ -1,0 +1,39 @@
+{
+  "id": "restaurant-promo-02",
+  "name": "Restaurant dish promo, 20 s",
+  "tags": ["restaurant", "food", "promo", "showcase"],
+  "format": { "width": 1080, "height": 1920, "fps": 30, "duration": 20 },
+  "slots": [
+    { "key": "clip1", "type": "media", "accepts": ["video", "image"], "maxDuration": 6 },
+    { "key": "clip2", "type": "media", "accepts": ["video", "image"], "maxDuration": 6 },
+    { "key": "clip3", "type": "media", "accepts": ["video", "image"], "maxDuration": 6 },
+    {
+      "key": "headline",
+      "type": "text",
+      "label": "Dish or restaurant name",
+      "lang": ["am", "en"],
+      "maxChars": 30,
+      "fit": { "width": 700, "maxLines": 2, "maxPx": 96, "minPx": 52, "wordSplit": false, "overflow": "truncate" },
+      "example": "Habesha Kitchen"
+    },
+    {
+      "key": "price",
+      "type": "text",
+      "maxChars": 14,
+      "fit": { "width": 560, "maxLines": 1, "maxPx": 80, "minPx": 40, "wordSplit": false, "overflow": "shrink" },
+      "example": "250 birr"
+    },
+    { "key": "logo", "type": "image" },
+    {
+      "key": "phone",
+      "type": "text",
+      "pattern": "phone",
+      "fit": { "width": 620, "maxLines": 1, "maxPx": 60, "minPx": 32, "wordSplit": false, "overflow": "shrink" },
+      "example": "0911 23 45 67"
+    }
+  ],
+  "theme": { "primary": "#d35400", "secondary": "#fdf2e9", "font": "Noto Sans Ethiopic" },
+  "transition": { "id": "crossfade", "duration": 0.4 },
+  "music": { "default": null, "duckUnderVoice": true },
+  "captions": { "supported": true, "style": "bold-bottom" }
+}

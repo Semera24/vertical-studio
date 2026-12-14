@@ -8,8 +8,10 @@ import type { ExportLog } from '../../export/job';
 import type { MediaItem as LibraryItem } from '../../media/model';
 import { DEFAULT_PROXY_SETTINGS, type ProxySettings } from '../../media/proxy-spec';
 import type { Project } from '../../project/schema';
+import { effectiveDurationS, filledMediaCount } from '../../templates/duration';
 import type { Manifest } from '../../templates/manifest';
-import { appendClip, clipList, moveClip, removeClip, removeMediaEverywhere, trimClip } from './timeline';
+import { selectClips, type Candidate } from '../../templates/selection';
+import { appendClip, clipList, moveClip, removeClip, removeMediaEverywhere, trimClip, writeClipList } from './timeline';
 import type { Trim } from '../../media/trim';
 
 export type MediaStatus = { state: 'probing' } | { state: 'ready'; item: LibraryItem } | { state: 'error'; message: string };
@@ -52,6 +54,8 @@ export type EditorAction =
   | { type: 'clip/remove'; index: number }
   | { type: 'clip/trim'; index: number; trim: Trim; edited: 'in' | 'out' }
   | { type: 'clip/select'; index: number | null }
+  /** Fills the clip strip from the media bin with the rule in src/templates/selection.ts. */
+  | { type: 'clip/autofill' }
   | { type: 'slot/text'; key: string; value: string }
   | { type: 'slot/image'; key: string; mediaId: string | null }
   | { type: 'slot/focus'; key: string; focus: Focus }
@@ -84,7 +88,7 @@ export function initialState(project: Project, manifest: Manifest): EditorState 
 }
 
 export function durationS(state: EditorState): number {
-  return state.manifest.format.duration;
+  return effectiveDurationS(state.manifest, filledMediaCount(state.manifest, (k) => state.project.slots[k]?.kind === 'media'));
 }
 
 /** Last frame start: the playhead never goes past it. */
@@ -172,6 +176,26 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     }
     case 'clip/select':
       return { ...state, selectedClip: action.index };
+    case 'clip/autofill': {
+      const candidates: Candidate[] = state.project.media.map((m) => {
+        const s = state.media[m.id];
+        const item = s?.state === 'ready' ? s.item : null;
+        const d = item?.info && item.info.kind !== 'image' ? item.info.durationS : (m.durationS ?? null);
+        return { mediaId: m.id, kind: m.kind, durationS: d, usable: item !== null };
+      });
+      // Image slots such as the logo are not clips: leave their media out.
+      const imageSlotIds = new Set(state.manifest.slots.flatMap((sl) => (sl.type === 'image' ? [state.project.slots[sl.key]] : [])).flatMap((v) => (v?.kind === 'media' ? [v.mediaId] : [])));
+      const sel = selectClips(state.manifest, candidates.filter((c) => !imageSlotIds.has(c.mediaId)));
+      if (sel.picks.length === 0) return { ...state, notice: 'There is nothing in the media bin that can go on the strip yet.' };
+      const r = writeClipList(
+        state.project,
+        state.manifest,
+        sel.picks.map((p) => ({ kind: 'media' as const, mediaId: p.mediaId, ...(p.trimStartS !== undefined ? { trimStartS: p.trimStartS } : {}), ...(p.trimEndS !== undefined ? { trimEndS: p.trimEndS } : {}) })),
+      );
+      if (!r.ok) return { ...state, notice: r.error };
+      const left = sel.skipped.length > 0 ? ` Left out ${sel.skipped.length}: ${[...new Set(sel.skipped.map((s) => s.reason))].join('; ')}.` : '';
+      return { ...withProject(state, r.project), selectedClip: null, notice: `Filled ${sel.picks.length} clip slots from the bin.${left}` };
+    }
     case 'slot/text': {
       const slots: Project['slots'] = { ...state.project.slots };
       if (action.value === '') delete slots[action.key];

@@ -24,7 +24,11 @@ Rules the table cannot show:
 | `format.width` | literal 1080 | yes | — | — | `1080` | Output width in pixels. |
 | `format.height` | literal 1920 | yes | — | — | `1920` | Output height in pixels. |
 | `format.fps` | literal 30 | yes | — | — | `30` | Frames per second. |
-| `format.duration` | number | yes | — | > 0, ≤ 180 | `30` | Video length in seconds. |
+| `format.duration` | number | yes | — | > 0, ≤ 180 | `30` | Video length in seconds (the longest, when the length is variable). |
+| `format.variable` | object | no | — | no other keys | — | Optional: the length follows the number of filled clips, clamped between minDuration and duration. |
+| `format.variable.minDuration` | number | yes | — | > 0 | `30` | Shortest video, seconds. |
+| `format.variable.fixedS` | number | yes | — | ≥ 0 | `6` | Seconds that do not depend on the clips (title and end card). |
+| `format.variable.perClipS` | number | yes | — | > 0 | `2.5` | Seconds added per filled media slot. |
 | `slots` | array of media slot \| image slot \| text slot | yes | — | at least 1 item | — | What the operator fills in; keys must be unique. |
 | `theme` | object | yes | — | no other keys | — | Colours and font. |
 | `theme.primary` | string | yes | — | matches `^#[0-9a-fA-F]{6}$` | `"#c0392b"` | Main brand colour, #rrggbb. |

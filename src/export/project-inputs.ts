@@ -1,5 +1,6 @@
 // Project + template + original files -> what the export worker needs. Pure.
 
+import { effectiveDurationS } from '../templates/duration';
 import type { CameraMoveId } from '../motion/camera';
 import type { Focus } from '../engine/fit';
 import type { Manifest } from '../templates/manifest';
@@ -76,7 +77,7 @@ export function buildExportSpec(project: Project, manifest: Manifest, files: Fil
       ...(Object.keys(camera).length > 0 ? { camera } : {}),
       ...(project.watermark ? { watermark: true } : {}),
       media,
-      durationS: Math.min(manifest.format.duration, options.durationS ?? manifest.format.duration),
+      durationS: Math.min(effectiveDurationS(manifest, media.filter((x) => manifest.slots.some((s) => s.type === 'media' && s.key === x.slotKey)).length), options.durationS ?? manifest.format.duration),
       fps: manifest.format.fps,
       bitrate: EXPORT_BITRATE,
       chunkFrames: CHUNK_FRAMES,

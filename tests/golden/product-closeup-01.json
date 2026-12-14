@@ -1,0 +1,30 @@
+{
+  "0.00": {
+    "lines": 20,
+    "sha256": "f5d70e7cb1ba60acde976e9fe8e2853dbe8c037af389282797dfe8f08af1772d"
+  },
+  "2.00": {
+    "lines": 38,
+    "sha256": "294e98fe7c926de7a74e0d67883ebc4c93fb57d9e9a62a5d591aa45e9573b5bf"
+  },
+  "3.90": {
+    "lines": 45,
+    "sha256": "0f883c9cac85cf2a4de4ed3f7ceee24698ac9e66d3e4cfe42d5099c1407cffa0"
+  },
+  "8.50": {
+    "lines": 37,
+    "sha256": "a295906c795051f08a2867c3eb5e539b4a543ee380adad4f7e641f6835713443"
+  },
+  "11.80": {
+    "lines": 44,
+    "sha256": "98ed9537c1a5a721435fd4ec0382203ba294ffe21e8f5254a713a9ff7158257f"
+  },
+  "13.00": {
+    "lines": 46,
+    "sha256": "202a0579ae14c87b305b5e5ec7eca5cc5d471264c8ab0c631b0858806c26c4c2"
+  },
+  "14.90": {
+    "lines": 46,
+    "sha256": "2eff7e32279eb8deb15b995ed7172c6d4fafa7eedd999a4e7a7f94d7d6b40055"
+  }
+}

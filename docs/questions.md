@@ -290,3 +290,27 @@ it is drawn after the template, in preview and export.
 Recommended: decide the watermark wording (English only today; add Amharic?) and
 whether the label may cover the top of the headline on templates whose headline
 sits high.
+
+## 22. New templates: taste-rule reading, recap length and selection (Q22)
+
+Why it matters: these choices shape every video made with the three new templates.
+
+Chosen:
+- "Overlay" means a short-lived badge or pill (price, phone, names). The title
+  line and the end card are not overlays. Each template declares its overlays
+  (`TASTE.overlays`), and a test checks they never overlap. "Text animation"
+  means a text-in animation from `src/motion/text.ts`; each template uses two.
+- event-recap-01 length: 6 s (3 s title + 3 s end card) + 2.5 s per clip,
+  clamped to 30–45 s, so 16 clips give 45 s and 9 or fewer give 30 s
+  (manifest `format.variable`, used by the scene, the editor and the export).
+- Selection rule for "Auto-fill from the bin" (`src/templates/selection.ts`):
+  bin order; skip unreadable files, sound files and videos under 1 s; when
+  there are more clips than slots, keep evenly spaced ones; for the recap,
+  each video uses the middle part of the clip, as long as its share.
+- Auto-fill also takes photos that are not in an image slot. Put the logo into
+  the logo slot first, or remove it from the strip afterwards.
+- The looks (colours, layouts, timings) are my choices, judged only on
+  generated media.
+Recommended: try the recap with a real wedding card's worth of phone clips
+(question 13) and decide whether "middle of the clip" is the right part, or
+whether the operator should pick the moment.
