@@ -11,6 +11,7 @@ import { containRect, coverSource, CENTRE } from '../../engine/fit';
 import { FRAME_HEIGHT, FRAME_WIDTH } from '../../engine/scene';
 import { progress } from '../../engine/tween';
 import type { Measure } from '../../engine/text/layout';
+import { cameraSource } from '../../motion/camera';
 import { drawTransition } from '../../motion/transitions';
 import { findTextSlot, mediaSlots, parseManifest, type Manifest } from '../manifest';
 import type { MediaHandle, TemplateInputs, TemplateScene } from '../types';
@@ -166,6 +167,13 @@ function drawClip(ctx: DrawContext, clip: ActiveClip, t: number, inputs: Templat
   const local = Math.max(0, t - clip.playFrom);
   const focus = inputs.focus[clip.key] ?? CENTRE;
   if (clip.media.kind === 'image') {
+    const move = inputs.camera?.[clip.key];
+    if (move) {
+      // Ken Burns move from the motion library (Q21, showcase photos).
+      const src = cameraSource(move, progress(local, 0, clip.length), clip.media.width, clip.media.height, FRAME_WIDTH, FRAME_HEIGHT, { focus });
+      clip.media.draw(ctx, 0, src, { x: 0, y: 0, width: FRAME_WIDTH, height: FRAME_HEIGHT });
+      return;
+    }
     // Slow push-in on stills so photos do not look frozen.
     drawCover(ctx, clip.media, 0, focus, 1 + 0.08 * progress(local, 0, clip.length));
     return;

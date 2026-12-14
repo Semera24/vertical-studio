@@ -3,6 +3,7 @@
 // the packets back chunk by chunk. The main thread muxes the MP4 (so finished
 // chunks survive a worker failure and can be reused on retry).
 
+import { drawWatermark } from '../engine/watermark';
 import { NullContext } from '../engine/null-context';
 import { createRunner } from '../engine/scene';
 import { loadFonts } from '../app/fonts';
@@ -102,7 +103,7 @@ async function run(jobId: number, spec: ExportSpec, audio: AudioPayload, startCh
       }
     }
     timings.openMediaMs = performance.now() - t0;
-    const base = { text: spec.text, focus: spec.focus, theme: spec.theme, transition: spec.transition };
+    const base = { text: spec.text, focus: spec.focus, theme: spec.theme, transition: spec.transition, ...(spec.camera ? { camera: spec.camera } : {}) };
     const inputs: TemplateInputs = { ...base, media };
     const probeInputs: TemplateInputs = { ...base, media: probeMedia };
 
@@ -156,6 +157,7 @@ async function run(jobId: number, spec: ExportSpec, audio: AudioPayload, startCh
         ctx.fillRect(0, 0, 1080, 1920);
         ctx.restore();
         runner.draw(ctx, i);
+        if (spec.watermark) drawWatermark(ctx);
         const frame = new VideoFrame(canvas, { timestamp: frameTimestampUs(i, spec.fps), duration: frameDurationUs(i, spec.fps) });
         encodedFrames.opened++;
         try {

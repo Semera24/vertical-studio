@@ -117,6 +117,16 @@ export class EditorServices {
     await Promise.all(jobs);
   }
 
+  /** Attaches files to media items the project already lists (by id), and probes them. */
+  async attachFiles(pairs: ReadonlyArray<{ id: string; file: File }>): Promise<void> {
+    await Promise.all(
+      pairs.map(({ id, file }) => {
+        this.files.set(id, file);
+        return this.probe(id, file);
+      }),
+    );
+  }
+
   private async probe(id: string, file: File): Promise<void> {
     try {
       const item = await createMediaItem(file, id, this.cache);

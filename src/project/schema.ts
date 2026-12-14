@@ -5,6 +5,7 @@
 import * as z from 'zod';
 import { trackSchema } from '../captions/model';
 import { mixPlanSchema } from '../media/mix-plan';
+import { CAMERA_IDS } from '../motion/camera';
 import { TRANSITION_IDS } from '../motion/transitions';
 import { normaliseRelativePath } from './paths';
 
@@ -45,6 +46,8 @@ export const slotValueSchema = z.discriminatedUnion('kind', [
     trimStartS: z.number().min(0).optional(),
     /** Where the used part of a video clip ends, in seconds from the file start (Q18). */
     trimEndS: z.number().positive().optional(),
+    /** Ken Burns move for a photo (Q21). */
+    camera: z.enum(CAMERA_IDS).optional(),
   }),
   z.strictObject({ kind: z.literal('text'), value: z.string() }),
 ]);
@@ -77,6 +80,8 @@ export const projectSchema = z
     transition: z.strictObject({ id: z.enum(TRANSITION_IDS), duration: z.number().min(0.2).max(0.6) }).optional(),
     captions: trackSchema.optional(),
     mix: mixPlanSchema.optional(),
+    /** Draw the "sample" watermark on preview and export (showcase videos, F16). */
+    watermark: z.boolean().optional(),
   })
   .superRefine((p, ctx) => {
     const ids = new Set<string>();

@@ -2,6 +2,7 @@
 // what comes back, how the video is split into chunks, and the timing log.
 // Pure: no browser APIs, so it is unit-tested.
 
+import type { CameraMoveId } from '../motion/camera';
 import type { Focus } from '../engine/fit';
 import type { Manifest } from '../templates/manifest';
 
@@ -21,6 +22,10 @@ export interface ExportSpec {
   templateId: string;
   text: Record<string, string>;
   focus: Record<string, Focus>;
+  /** Ken Burns move per photo slot (Q21). */
+  camera?: Record<string, CameraMoveId>;
+  /** Draw the showcase watermark on every frame (F16). */
+  watermark?: boolean;
   theme: Manifest['theme'];
   transition: Manifest['transition'];
   media: ExportMediaInput[];

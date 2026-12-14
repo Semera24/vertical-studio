@@ -7,3 +7,4 @@ export * from './fit';
 export * from './text';
 export * from './autofit';
 export * from './null-context';
+export * from './watermark';

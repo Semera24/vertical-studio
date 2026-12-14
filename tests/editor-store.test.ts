@@ -223,3 +223,20 @@ describe('editor store (Q18)', () => {
     expect(store.getState().safeZone).toBe('off');
   });
 });
+
+describe('watermark flag (Q21)', () => {
+  it('turns on and off and marks the project changed', async () => {
+    const { createStore, initialState } = await import('../src/app/editor/store');
+    const { newProject } = await import('../src/project/schema');
+    const { parseManifest } = await import('../src/templates/manifest');
+    const cafeJson = (await import('../src/templates/cafe-promo-01/manifest.json')).default;
+    const r = parseManifest(cafeJson);
+    if (!r.ok) throw new Error(r.error);
+    const store = createStore(initialState(newProject('x', r.manifest.id), r.manifest));
+    store.dispatch({ type: 'project/watermark', on: true });
+    expect(store.getState().project.watermark).toBe(true);
+    expect(store.getState().saveStatus.state).toBe('unsaved');
+    store.dispatch({ type: 'project/watermark', on: false });
+    expect('watermark' in store.getState().project).toBe(false);
+  });
+});

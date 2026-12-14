@@ -5,6 +5,7 @@
 // dropped, so scrubbing never builds a queue.
 
 import { NullContext } from '../../engine/null-context';
+import { drawWatermark } from '../../engine/watermark';
 import type { DrawContext } from '../../engine/context';
 import { coveredRects, safeRect, type SafeZonePresetId } from '../../engine/safe-zones';
 import { newFrameCounts, openImageHandle, openVideoHandle, recordingHandle, type PreparedHandle } from '../../export/frame-sources';
@@ -84,6 +85,7 @@ export class PreviewEngine {
     const media: Record<string, MediaHandle> = {};
     const prepared = new Map<string, PreparedHandle>();
     const focus: TemplateInputs['focus'] = {};
+    const camera: NonNullable<TemplateInputs['camera']> = {};
     const text: TemplateInputs['text'] = {};
     const used = new Set<string>();
     for (const slot of state.manifest.slots) {
@@ -100,6 +102,7 @@ export class PreviewEngine {
         prepared.set(slot.key, h);
         used.add(slot.key);
         if (v.focus) focus[slot.key] = v.focus;
+        if (v.camera) camera[slot.key] = v.camera;
       } catch {
         // A clip that fails to open is left out of the preview; the media bin shows why.
       }
@@ -113,7 +116,7 @@ export class PreviewEngine {
     const brand = state.project.brand;
     const theme = brand ? { primary: brand.primary, secondary: brand.secondary, font: brand.font } : state.manifest.theme;
     return {
-      inputs: { media, text, focus, theme, transition: state.project.transition ?? state.manifest.transition },
+      inputs: { media, text, focus, camera, theme, transition: state.project.transition ?? state.manifest.transition },
       prepared,
     };
   }
@@ -131,6 +134,7 @@ export class PreviewEngine {
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, 1080, 1920);
     this.template.scene.render(ctx, t, inputs);
+    if (state.project.watermark) drawWatermark(ctx);
     drawSafeZoneOverlay(ctx, state.safeZone);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }

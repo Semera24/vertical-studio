@@ -269,3 +269,24 @@ the selected brand kit's colours. All cards animate at once.
 Recommended: add an optional `previewStartS` to the manifest if a template's
 first 3 seconds do not show it well; render only the hovered card if the
 gallery grows past about 10 templates.
+
+## 21. Showcase matching rule and watermark look (Q21)
+
+Why it matters: F14 wants a draft with zero edits; F16 a removable watermark.
+
+Chosen (`chooseShowcaseTemplate`, tested):
+1. only templates with a name slot (`businessName`, `clientName` or `headline`),
+   a phone slot and at least one photo slot;
+2. the asked use-case tag first, then a template tagged `showcase`;
+3. then the shortest video; 4. then the id.
+If no template has the tag, the best eligible one is used and the reason says so.
+Photos fill the photo slots in order with the camera moves zoom-in, pan-right,
+zoom-out (then pan-left); fewer photos leave slots empty (the template spreads
+the rest). Headline = business name; price stays empty.
+Watermark: the word "SAMPLE" repeated diagonally at 16 % opacity plus a label
+"Sample video – not for publication" at the top of the universal safe zone. It is
+a project flag (`watermark: true` for showcases) with a checkbox in the editor;
+it is drawn after the template, in preview and export.
+Recommended: decide the watermark wording (English only today; add Amharic?) and
+whether the label may cover the top of the headline on templates whose headline
+sits high.

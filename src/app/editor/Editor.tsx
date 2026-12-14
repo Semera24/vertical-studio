@@ -281,6 +281,12 @@ function SlotPanel({ state, store, services, exportSupported }: { state: EditorS
         <SlotField key={f.key} field={f} state={state} store={store} />
       ))}
       <FocusControl state={state} store={store} />
+      <div className="field">
+        <label>
+          <input type="checkbox" checked={state.project.watermark === true} onChange={(e) => store.dispatch({ type: 'project/watermark', on: e.target.checked })} /> &quot;Sample&quot; watermark
+        </label>
+        <div className="hint">For unpaid showcase videos. Turn it off for the paid version.</div>
+      </div>
       <ProxySetting state={state} store={store} services={services} />
       <div className="export">
         <button className="export-button" disabled={blockers.length > 0} onClick={() => void services.exportVideo()}>

@@ -13,11 +13,13 @@ export interface StartupScreenProps {
   onRerun: () => void;
   /** Opens the new-project flow (brand kit + template gallery). */
   onNewProject?: () => void;
+  /** Opens showcase mode. */
+  onShowcase?: () => void;
 }
 
 const ICON = { pass: '✔', fail: '✖', warn: '!', info: 'i' } as const;
 
-export function StartupScreen({ results, report, copy, onContinue, onRerun, onNewProject }: StartupScreenProps) {
+export function StartupScreen({ results, report, copy, onContinue, onRerun, onNewProject, onShowcase }: StartupScreenProps) {
   const [copied, setCopied] = useState<string>('');
   const [shown, setShown] = useState<string | null>(null);
   const doCopy = async () => {
@@ -72,6 +74,7 @@ export function StartupScreen({ results, report, copy, onContinue, onRerun, onNe
               Continue the current project
             </button>
             {onNewProject && <button onClick={onNewProject}>New project</button>}
+            {onShowcase && <button onClick={onShowcase}>Showcase</button>}
             <button onClick={() => void doCopy()}>Copy diagnostics</button>
             <button onClick={onRerun}>Check again</button>
           </div>

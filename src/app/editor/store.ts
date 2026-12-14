@@ -55,6 +55,7 @@ export type EditorAction =
   | { type: 'slot/text'; key: string; value: string }
   | { type: 'slot/image'; key: string; mediaId: string | null }
   | { type: 'slot/focus'; key: string; focus: Focus }
+  | { type: 'project/watermark'; on: boolean }
   | { type: 'playhead/set'; t: number }
   | { type: 'playhead/step'; frames: number }
   | { type: 'play/toggle' }
@@ -188,6 +189,12 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       if (v?.kind !== 'media') return state;
       const focus = { x: Math.min(1, Math.max(0, action.focus.x)), y: Math.min(1, Math.max(0, action.focus.y)) };
       return withProject(state, { ...state.project, slots: { ...state.project.slots, [action.key]: { ...v, focus } } });
+    }
+    case 'project/watermark': {
+      const project: Project = { ...state.project };
+      if (action.on) project.watermark = true;
+      else delete project.watermark;
+      return withProject(state, project);
     }
     case 'playhead/set':
       return { ...state, playheadS: clampPlayhead(state, action.t) };

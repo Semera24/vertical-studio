@@ -1,5 +1,6 @@
 // Project + template + original files -> what the export worker needs. Pure.
 
+import type { CameraMoveId } from '../motion/camera';
 import type { Focus } from '../engine/fit';
 import type { Manifest } from '../templates/manifest';
 import type { Project } from '../project/schema';
@@ -31,6 +32,7 @@ export function buildExportSpec(project: Project, manifest: Manifest, files: Fil
   const media: ExportMediaInput[] = [];
   const text: Record<string, string> = {};
   const focus: Record<string, Focus> = {};
+  const camera: Record<string, CameraMoveId> = {};
   const missing: string[] = [];
   const byId = new Map(project.media.map((m) => [m.id, m]));
 
@@ -56,6 +58,7 @@ export function buildExportSpec(project: Project, manifest: Manifest, files: Fil
     if (value?.kind === 'media' && value.trimEndS !== undefined) input.trimEndS = value.trimEndS;
     media.push(input);
     if (value?.kind === 'media' && value.focus) focus[slot.key] = value.focus;
+    if (value?.kind === 'media' && value.camera) camera[slot.key] = value.camera;
   }
   if (missing.length > 0) return { ok: false, error: `These files are missing, so the video cannot be exported: ${missing.join(', ')}.` };
 
@@ -70,6 +73,8 @@ export function buildExportSpec(project: Project, manifest: Manifest, files: Fil
       focus,
       theme: theme.secondary === undefined ? { primary: theme.primary, font: theme.font } : theme,
       transition: project.transition ?? manifest.transition,
+      ...(Object.keys(camera).length > 0 ? { camera } : {}),
+      ...(project.watermark ? { watermark: true } : {}),
       media,
       durationS: Math.min(manifest.format.duration, options.durationS ?? manifest.format.duration),
       fps: manifest.format.fps,

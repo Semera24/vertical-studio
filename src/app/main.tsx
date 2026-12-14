@@ -12,6 +12,9 @@ import { browserCapabilities, copyText, loadedFonts } from './startup/browser-ca
 import { DiagnosticsLog, exportAllowed, runStartupChecks, type Capabilities, type CheckResult } from './startup/checks';
 import { StartupScreen } from './startup/StartupScreen';
 import { NewProject, type NewProjectChoice } from './gallery/NewProject';
+import { ShowcaseScreen, type ShowcaseForm } from './showcase/ShowcaseScreen';
+import { buildShowcaseProject, chooseShowcaseTemplate, MAX_SHOWCASE_PHOTOS } from '../showcase/showcase';
+import { safeFileName } from './editor/services';
 
 const DEFAULT_TEMPLATE = 'cafe-promo-01';
 const APP_VERSION = '0.0.0 (dev)';
@@ -83,7 +86,7 @@ interface AppProps {
 function App({ initial, templates, library, testTools, skipChecks, fakeFail }: AppProps) {
   const [session, setSession] = useState<Session>(initial);
   const [results, setResults] = useState<CheckResult[] | null>(null);
-  const [view, setView] = useState<'start' | 'new' | 'editor'>(skipChecks ? 'editor' : 'start');
+  const [view, setView] = useState<'start' | 'new' | 'showcase' | 'editor'>(skipChecks ? 'editor' : 'start');
   const run = useCallback(() => {
     setResults(null);
     void runStartupChecks(withFakeFailure(browserCapabilities(), fakeFail)).then((r) => {
@@ -97,8 +100,7 @@ function App({ initial, templates, library, testTools, skipChecks, fakeFail }: A
   }, [session, testTools, library]);
 
   const create = async (choice: NewProjectChoice) => {
-    const current = session.store.getState().project;
-    if (current.media.length > 0 && !window.confirm(`Start "${choice.projectName}"? The current project "${current.name}" is replaced (only one project is kept in browser storage for now).`)) return;
+    if (!replaceOk(choice.projectName)) return;
     const next = await openSession(choice.template, projectFromKit(choice.kit, choice.template.manifest, choice.projectName));
     await next.services.save();
     const logo = choice.kit && library ? await library.logoFile(choice.kit) : null;
@@ -107,6 +109,37 @@ function App({ initial, templates, library, testTools, skipChecks, fakeFail }: A
     setView('editor');
   };
 
+  const replaceOk = (nextName: string): boolean => {
+    const current = session.store.getState().project;
+    return current.media.length === 0 || window.confirm(`Start "${nextName}"? The current project "${current.name}" is replaced (only one project is kept in browser storage for now).`);
+  };
+
+  /** Showcase: pick the template by the rule, build the draft, attach the files, optionally export. Returns an error message or null. */
+  const buildShowcase = async (form: ShowcaseForm): Promise<string | null> => {
+    const choice = chooseShowcaseTemplate(
+      templates.map((t) => t.manifest),
+      form.tag,
+    );
+    const template = choice ? templates.find((t) => t.manifest.id === choice.manifest.id) : undefined;
+    if (!choice || !template) return 'No template can make a showcase.';
+    const photos = form.photos.slice(0, MAX_SHOWCASE_PHOTOS).map((file, i) => ({ id: `showcase-photo-${i + 1}`, name: `${i + 1}-${safeFileName(file.name)}`, file }));
+    const logo = form.logo ? { id: 'showcase-logo', name: `logo-${safeFileName(form.logo.name)}`, file: form.logo } : null;
+    const r = buildShowcaseProject(choice.manifest, { businessName: form.businessName, phone: form.phone, tag: form.tag, logo, photos, ...(form.primary ? { primary: form.primary } : {}) });
+    if (!r.ok) return r.error;
+    if (!replaceOk(r.project.name)) return 'Canceled.';
+    log.add('info', `Showcase: ${choice.reason} ${r.notes.join(' ')}`);
+    const next = await openSession(template, r.project);
+    await next.services.save();
+    await next.services.attachFiles([...photos, ...(logo ? [logo] : [])]);
+    setSession(next);
+    setView('editor');
+    if (form.exportNow) void next.services.exportVideo();
+    return null;
+  };
+
+  if (view === 'showcase') {
+    return <ShowcaseScreen manifests={templates.map((t) => t.manifest)} testTools={testTools} onBuild={buildShowcase} onCancel={() => setView('start')} />;
+  }
   if (view === 'start') {
     return (
       <StartupScreen
@@ -115,6 +148,7 @@ function App({ initial, templates, library, testTools, skipChecks, fakeFail }: A
         onRerun={run}
         onContinue={() => setView('editor')}
         onNewProject={() => setView('new')}
+        onShowcase={() => setView('showcase')}
         report={() => {
           const s = session.store.getState();
           return {
@@ -143,6 +177,9 @@ function App({ initial, templates, library, testTools, skipChecks, fakeFail }: A
         <>
           <button className="small" onClick={() => setView('new')}>
             New project
+          </button>
+          <button className="small" onClick={() => setView('showcase')}>
+            Showcase
           </button>
           <button className="small" onClick={() => setView('start')}>
             Checks and diagnostics

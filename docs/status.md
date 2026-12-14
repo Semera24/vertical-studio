@@ -1,8 +1,8 @@
 # Status
 
-**Resume from:** Q21 (showcase mode) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
+**Resume from:** Q22 (three more templates) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
 
-`npm run check`: 23 test files, **360 tests, all passing**. `npm run build` passed at Q8.
+`npm run check`: 24 test files, **374 tests, all passing**. `npm run build` passed at Q8.
 `npm run test:browser` (Playwright, headless Microsoft Edge 159 already on this PC): **4 tests, all passing**.
 **Proxy decision (Q13):** proxies are **optional** and used only for clips above 1080p.
 S2 measured a 4K average seek of 83.5 ms (threshold 150 ms) and sequential decode of
@@ -38,6 +38,7 @@ Everything was run on Windows 11 in the Claude desktop app's built-in browser
 | Q18 editor screen | done | 17 (`editor-store`: store reducer, export blockers, slot-to-strip mapping, reorder, trim) ; checked by hand in the built-in browser | Use it with real phone clips and a real logo; drag-and-drop reorder with a mouse (only the ◀ ▶ buttons and keyboard were driven here); play back on the Mac (8 GB) and watch for dropped frames; media files are not copied into the project folder yet (question 16) |
 | Q19 startup checks + diagnostics | done | 11 (`startup-checks`, fake capabilities); checked by hand in the built-in browser, including `?test&fakefail=aac-encode` | Run on the Mac (Chrome) and read every line; paste a "Copy diagnostics" report into a chat once to check it is readable; see what a browser without AAC really reports (only simulated here) |
 | Q20 template gallery + brand kits | done | 13 (`brand-kit`: model, library, prefill, export spec, gallery filter and preview loop); checked by hand in the built-in browser | Create a kit with a real client logo through the form's file picker (only a generated logo was saved, through code); look at the gallery with more templates (only one exists until Q22); copy a project to the Mac (kits stay behind, question 19) |
+| Q21 showcase mode | done | 13 (`showcase`: matching rule, missing logo, one photo, no photos, too many, 200-character Amharic name, export spec, Ken Burns in the cafe scene, watermark coverage) + 1 (`editor-store` watermark flag); checked by hand in the built-in browser with generated images | Build a showcase from a real logo and real phone photos and judge the camera moves and the watermark on a phone; time it end to end (F14: under 3 minutes); try the missing-logo / one-photo cases in the browser (only unit-tested) |
 
 ## Unverified assumptions in the code
 
@@ -57,8 +58,7 @@ Each of these is marked where it lives. None has been checked against reality.
 
 B4 proxies and the media pipeline (real `MediaHandle`s), B5–B6
 preview and export of templates, the B7 caption editor UI, B8 loudness and the
-real music library, B9 picked-folder projects (gallery and kits are done in browser storage), B10
-showcase mode, B11 the other nine templates, text-out animations and the
+real music library, B9 picked-folder projects (gallery and kits are done in browser storage), B11 the other nine templates, text-out animations and the
 remaining v1 transitions (whip pan, glitch, shape reveal).
 
 ## Old tests changed because behaviour legitimately changed

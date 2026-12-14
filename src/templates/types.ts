@@ -6,6 +6,7 @@ import type { DrawContext } from '../engine/context';
 import type { Focus } from '../engine/fit';
 import type { Rect } from '../engine/safe-zones';
 import type { Scene } from '../engine/scene';
+import type { CameraMoveId } from '../motion/camera';
 import type { Manifest } from './manifest';
 
 export interface MediaHandle {
@@ -31,6 +32,8 @@ export interface TemplateInputs {
   focus: Partial<Record<string, Focus>>;
   theme: Manifest['theme'];
   transition: Manifest['transition'];
+  /** Optional Ken Burns move per photo slot (Q21). Templates that support it use it instead of their own default move. */
+  camera?: Partial<Record<string, CameraMoveId>>;
 }
 
 /** When a media slot is on screen, for the editor's timeline strip. */
