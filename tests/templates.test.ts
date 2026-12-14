@@ -289,7 +289,9 @@ describe('cafe-promo-01 scene', () => {
     inputs.media['clip2'] = fakeMedia('clip2', calls, 'video');
     for (let i = 360; i < 420; i++) render(inputs, i / 30); // around the 13 s cut
     const clip2 = calls.filter((c) => c.key === 'clip2').map((c) => c.t);
-    expect(clip2[0]).toBeCloseTo(0, 5);
+    // The transition starts at 12.6 s (frame 378). At p = 0 clip2 is fully off-screen and not
+    // drawn, so its first draw is frame 379, which is local time 1/30 s.
+    expect(clip2[0]).toBeCloseTo(1 / 30, 5);
     for (let i = 1; i < clip2.length; i++) expect((clip2[i] ?? 0) - (clip2[i - 1] ?? 0)).toBeCloseTo(1 / 30, 5);
   });
 

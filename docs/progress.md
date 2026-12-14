@@ -294,3 +294,44 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 - I have not looked at the template in a browser yet. The Q4 gallery page will show it. All checks so far use the recording context with a fake fixed-width font.
 - Real video and photo handles (decode + frame cache) do not exist yet; tests use fakes. That belongs to the media/preview work (B3/B4).
 - Manifest field differences and template timing choices are listed in docs/questions.md.
+
+## Q4. Motion library part 1 and gallery
+
+**What changed**
+- `src/motion/` (all pure functions of progress 0..1; motion is returned as data and applied by small drawing helpers):
+  - `layer.ts`: `LayerState` (visible, alpha, dx, dy, scale, clip) and `drawLayer`.
+  - `transitions.ts`: cut, crossfade, slide in 4 directions, zoom push, wipe (4 directions). Each has a `TRANSITIONS` entry with a duration range inside 0.2–0.6 s. Also `transitionState`, `drawTransition` and `isTransitionId`.
+  - `text.ts`: text-in animations fade up, typewriter (by grapheme, so Amharic syllables are counted correctly), word-by-word pop (by wrap unit, so `፤` stays with its word), slide mask and scale bounce. Also `textUnits`, `unitStates` and `drawTextIn`.
+  - `camera.ts`: slow zoom in and out, and pan left and right (`cameraState`, `cameraSource`; the crop always stays inside the photo).
+- The manifest's `transition` is now `{ id, duration }`, using the motion ids. cafe-promo-01 uses `slide-up` and calls `drawTransition` from the motion library; its local transition code is gone.
+- `DrawContext` gained `setLineDash`.
+- **Moved** `spikes/s4-text/src/fonts.ts` to `src/app/fonts.ts`; the spike re-exports it.
+- Gallery: `src/app/motion-gallery/` (`npm run gallery`).
+  - Every transition, text animation and camera move loops a 2 s preview at 1/6 size. A "Freeze previews at" slider holds them at one moment.
+  - A live cafe-promo-01 preview has text fields, English / Amharic / long / empty samples, 4, 2 or 0 generated clips, a transition dropdown, a logo toggle, the safe-zone overlay, play/pause and scrub.
+  - A **real-pixel determinism check** draws frame 45 on a 1080x1920 OffscreenCanvas, again, and again after frame 90, and compares FNV hashes of `getImageData`.
+- Tests (`tests/motion.test.ts`, 38):
+  - every transition shows only A at p=0 and only B at p=1, and clamps progress;
+  - slide directions, and the two pictures stay edge to edge;
+  - crossfade is monotonic;
+  - wipe area grows in all 4 directions;
+  - cut switches at the midpoint;
+  - draw order (zoom push draws B underneath);
+  - every text animation shows nothing at p=0 and everything at p=1;
+  - Amharic grapheme and word units; typewriter never hides a unit again; scale bounce overshoots;
+  - `drawTextIn` draws every unit and balances save/restore;
+  - camera crops stay inside a 4032x3024 photo at the 9:16 ratio; zoom and pan directions are correct.
+  - One test caught a real rounding bug: zoom push ended at scale 0.9999999999999999 instead of 1. Fixed.
+  - The cafe "continuous clip time" test now expects the incoming clip's first drawn frame at local 1/30 s, not 0: at p=0 the motion library does not draw a layer that is fully off-screen. The time still advances exactly 1/30 s per frame.
+
+**Checked in the built-in browser** (Chromium 156)
+- All 4 font faces loaded.
+- Frozen at the middle of each transition, the pictures looked as intended. Text animations were partly in at 0.6 s, with Amharic included.
+- cafe-promo-01 by eye: at 9 s with English text and 4 clips; at 20 s with long text (headline cut at a word with "…"; the phone bar and price shrank); and on the end card with long and with Amharic text (logo, `ሰላም ካፌ፤ ትኩስ / ቡና በየቀኑ`, `120 ብር`, phone). Everything sat inside the safe box.
+- Determinism with real pixels: frame 45 gave the same hash three times, with clips (`a6fa5762`) and without (`a93b9fe5`).
+- No console errors.
+
+**Unfinished / unsure**
+- The price "1,250.00 birr per person" shrinks to a small size because `overflow: shrink` never cuts. It may be better to limit the price length in the form. This is a product decision.
+- I did not re-open the S4 page in a browser after moving `fonts.ts`. It type-checks, and the re-export is one line.
+- Text-out animations and the other v1 transitions (whip pan, glitch, shape reveal) are not built.

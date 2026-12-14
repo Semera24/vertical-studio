@@ -1,6 +1,6 @@
 # Status
 
-**Resume from:** Q4 (motion library part 1 and gallery).
+**Resume from:** Q5 (captions).
 
 | Task | State | Tests added | What a human still has to check |
 | --- | --- | --- | --- |
@@ -10,4 +10,5 @@
 | S4 Amharic text | done | 16 (`s4-layout`, `s4-report`) | Mac run and compare line breaks; Amharic reader checks the PNG |
 | Q1 S3 audio | done | 16 (`audio-ducking` 9, `s3-util` 7) | Run on the Mac (AAC support); listen to the MP4: voice clear, music ducks smoothly; try real voice + music files |
 | Q2 engine core | done | 47 (`engine`) | Safe-zone numbers are UNVERIFIED placeholders (T4 upload test); pixel-level determinism on a real OffscreenCanvas is checked in the Q4 gallery page, not in Vitest |
-| Q3 manifest, registry, cafe-promo-01 | done | 28 (`templates`) | Look at the template in a browser (Q4 gallery adds a preview); check the layout by eye with real clips, an Amharic headline and a logo; decide the questions in docs/questions.md (manifest fields, timing) |
+| Q3 manifest, registry, cafe-promo-01 | done | 28 (`templates`) | Checked by eye in the Q4 gallery with generated photos; still check the layout by eye with real clips, an Amharic headline and a logo; decide the questions in docs/questions.md (manifest fields, timing) |
+| Q4 motion library part 1 + gallery | done | 38 (`motion`) | Judge the motion by eye in `npm run gallery` (taste, timings); try the gallery on the Mac |

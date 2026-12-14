@@ -47,6 +47,7 @@ export type DrawContext = Pick<
   | 'lineWidth'
   | 'lineCap'
   | 'lineJoin'
+  | 'setLineDash'
   | 'font'
   | 'textAlign'
   | 'textBaseline'

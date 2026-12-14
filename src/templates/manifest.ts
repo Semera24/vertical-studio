@@ -4,11 +4,11 @@
 // range), not only by a character count.
 
 import * as z from 'zod';
+import { TRANSITION_IDS } from '../motion/transitions';
 
 const slotKey = z.string().regex(/^[a-z][a-zA-Z0-9]*$/, 'slot keys are camelCase letters and digits');
 const hexColour = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'colours are #rrggbb');
 
-export const TRANSITION_FAMILIES = ['cut', 'crossfade', 'slide', 'zoom-push', 'wipe'] as const;
 export const CAPTION_STYLES = ['plain', 'bold-bottom', 'word-highlight', 'boxed', 'karaoke'] as const;
 
 const mediaSlot = z.strictObject({
@@ -78,11 +78,12 @@ export const manifestSchema = z
     }),
     transition: z
       .strictObject({
-        family: z.enum(TRANSITION_FAMILIES),
+        /** A transition from src/motion/transitions.ts; the template's one family. */
+        id: z.enum(TRANSITION_IDS),
         /** Seconds; the motion library allows 0.2–0.6. */
         duration: z.number().min(0.2).max(0.6),
       })
-      .default({ family: 'crossfade', duration: 0.4 }),
+      .default({ id: 'crossfade', duration: 0.4 }),
     music: z
       .strictObject({
         default: z.string().min(1).nullable().default(null),
@@ -111,7 +112,6 @@ export type Slot = z.infer<typeof slotSchema>;
 export type MediaSlot = Extract<Slot, { type: 'media' }>;
 export type ImageSlot = Extract<Slot, { type: 'image' }>;
 export type TextSlot = Extract<Slot, { type: 'text' }>;
-export type TransitionFamily = (typeof TRANSITION_FAMILIES)[number];
 export type CaptionStyleId = (typeof CAPTION_STYLES)[number];
 
 export type ParseResult = { ok: true; manifest: Manifest } | { ok: false; error: string };

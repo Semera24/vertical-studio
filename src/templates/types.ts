@@ -6,7 +6,7 @@ import type { DrawContext } from '../engine/context';
 import type { Focus } from '../engine/fit';
 import type { Rect } from '../engine/safe-zones';
 import type { Scene } from '../engine/scene';
-import type { Manifest, TransitionFamily } from './manifest';
+import type { Manifest } from './manifest';
 
 export interface MediaHandle {
   kind: 'video' | 'image';
@@ -48,5 +48,3 @@ export function exampleInputs(manifest: Manifest): TemplateInputs {
   }
   return inputs;
 }
-
-export type { TransitionFamily };

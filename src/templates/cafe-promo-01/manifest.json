@@ -33,7 +33,7 @@
     }
   ],
   "theme": { "primary": "#c0392b", "font": "Noto Sans Ethiopic" },
-  "transition": { "family": "slide", "duration": 0.4 },
+  "transition": { "id": "slide-up", "duration": 0.4 },
   "music": { "default": null, "duckUnderVoice": true },
   "captions": { "supported": true, "style": "bold-bottom" }
 }

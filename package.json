@@ -11,7 +11,8 @@
     "spike:s1": "vite spikes/s1-export",
     "spike:s2": "vite spikes/s2-decode",
     "spike:s3": "vite spikes/s3-audio",
-    "spike:s4": "vite spikes/s4-text"
+    "spike:s4": "vite spikes/s4-text",
+    "gallery": "vite src/app/motion-gallery"
   },
   "dependencies": {
     "@fontsource/noto-sans-ethiopic": "^5.3.1",

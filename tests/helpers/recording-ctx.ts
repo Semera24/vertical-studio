@@ -103,6 +103,7 @@ export class RecordingContext implements DrawContext {
   fillText(...a: unknown[]): void { this.record('fillText', a); }
   strokeText(...a: unknown[]): void { this.record('strokeText', a); }
   drawImage(...a: unknown[]): void { this.record('drawImage', a); }
+  setLineDash(...a: unknown[]): void { this.record('setLineDash', a); }
 
   measureText(text: string): TextMetrics {
     return fakeMetrics(text, this.font);

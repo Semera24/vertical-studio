@@ -1,4 +1,4 @@
-// cafe-promo-01: up to four clips with a slide transition, a headline, a price
+// cafe-promo-01: up to four clips with one transition from src/motion, a headline, a price
 // pill, a phone bar, and an end card with the logo. Pure function of time.
 //
 // Empty slots: missing clips are skipped and the others share the time; with no
@@ -6,11 +6,12 @@
 // element. No logo: the end card moves the headline up.
 
 import type { DrawContext } from '../../engine/context';
-import { easeInOutCubic, easeOutBack, easeOutCubic } from '../../engine/easing';
+import { easeOutBack, easeOutCubic } from '../../engine/easing';
 import { containRect, coverSource, CENTRE } from '../../engine/fit';
 import { FRAME_HEIGHT, FRAME_WIDTH } from '../../engine/scene';
 import { progress } from '../../engine/tween';
 import type { Measure } from '../../engine/text/layout';
+import { drawTransition } from '../../motion/transitions';
 import { findTextSlot, mediaSlots, parseManifest, type Manifest } from '../manifest';
 import type { MediaHandle, TemplateInputs, TemplateScene } from '../types';
 import manifestJson from './manifest.json';
@@ -138,34 +139,6 @@ function drawScrims(ctx: DrawContext): void {
   ctx.fillRect(0, 1100, FRAME_WIDTH, FRAME_HEIGHT - 1100);
 }
 
-// ---- Transitions (the template's one family; Q4 moves these to src/motion) ----
-
-function drawTransition(ctx: DrawContext, family: TemplateInputs['transition']['family'], p: number, drawA: () => void, drawB: () => void): void {
-  const e = easeInOutCubic(p);
-  if (family === 'cut') {
-    if (p < 1) drawA();
-    else drawB();
-    return;
-  }
-  if (family === 'slide') {
-    ctx.save();
-    ctx.translate(0, -FRAME_HEIGHT * e);
-    drawA();
-    ctx.restore();
-    ctx.save();
-    ctx.translate(0, FRAME_HEIGHT * (1 - e));
-    drawB();
-    ctx.restore();
-    return;
-  }
-  // crossfade, and for now zoom-push and wipe too (implemented in Q4's motion library).
-  drawA();
-  ctx.save();
-  ctx.globalAlpha = e;
-  drawB();
-  ctx.restore();
-}
-
 // ---- Scene ----------------------------------------------------------------------
 
 interface ActiveClip {
@@ -214,7 +187,7 @@ function drawClipPhase(ctx: DrawContext, t: number, inputs: TemplateInputs, clip
   const next = clips[index + 1];
   const transitionStart = current.start + current.length - d;
   if (next && t >= transitionStart) {
-    drawTransition(ctx, inputs.transition.family, progress(t, transitionStart, d), () => drawClip(ctx, current, t, inputs), () => drawClip(ctx, next, t, inputs));
+    drawTransition(ctx, inputs.transition.id, progress(t, transitionStart, d), () => drawClip(ctx, current, t, inputs), () => drawClip(ctx, next, t, inputs));
   } else {
     drawClip(ctx, current, t, inputs);
   }
@@ -280,7 +253,7 @@ export const scene: TemplateScene = {
       const endLayout = endCardLayout(text, SPECS, measure, inputs.media['logo'] !== undefined);
       drawTransition(
         ctx,
-        inputs.transition.family,
+        inputs.transition.id,
         progress(t, toEndStart, d),
         () => drawClipPhase(ctx, t, inputs, clips),
         () => drawEndCard(ctx, Math.max(t, CLIPS_END), inputs, endLayout),

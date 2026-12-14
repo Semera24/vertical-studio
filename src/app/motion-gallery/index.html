@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Motion gallery</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; color: #1d1d1f; background: #fafafa; }
+      h2 { margin-top: 32px; }
+      .grid { display: flex; flex-wrap: wrap; gap: 16px; }
+      figure { margin: 0; text-align: center; font-size: 13px; }
+      figure canvas { display: block; width: 180px; height: 320px; background: #111; border-radius: 8px; }
+      .template { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+      #template-canvas { width: 360px; height: 640px; background: #111; border-radius: 8px; }
+      .controls label { display: block; margin: 6px 0; }
+      .controls input[type="text"] { width: 280px; font-size: 15px; }
+      #scrub { width: 360px; }
+      #check-result { font-weight: 600; }
+      .caption { font-size: 12px; color: #555; max-width: 640px; }
+    </style>
+  </head>
+  <body>
+    <h1>Motion gallery</h1>
+    <p class="caption">Each block loops a 2-second preview at 1/6 size. Everything is drawn by the same pure functions the exporter uses.</p>
+    <div id="fonts" class="caption">Loading fonts…</div>
+    <p><label><input id="freeze" type="checkbox" /> Freeze previews at</label> <input id="freeze-t" type="range" min="0" max="2" step="0.02" value="1" /> <span id="freeze-label">1.00 s</span></p>
+
+    <h2>Transitions</h2>
+    <div class="grid" id="transitions"></div>
+
+    <h2>Text in</h2>
+    <div class="grid" id="text"></div>
+
+    <h2>Camera moves on stills</h2>
+    <div class="grid" id="camera"></div>
+
+    <h2>Template: cafe-promo-01</h2>
+    <div class="template">
+      <div>
+        <canvas id="template-canvas" width="540" height="960"></canvas>
+        <div><input id="scrub" type="range" min="0" max="30" step="0.0333333" value="0" /></div>
+        <div><button id="play">Pause</button> <span id="time">0.00 s</span></div>
+      </div>
+      <div class="controls">
+        <label>Headline <input id="headline" type="text" value="Selam Cafe" /></label>
+        <label>Price <input id="price" type="text" value="120 birr" /></label>
+        <label>Phone <input id="phone" type="text" inputmode="tel" value="0911 23 45 67" /></label>
+        <label>Sample text:
+          <select id="sample">
+            <option value="english">English</option>
+            <option value="amharic">Amharic</option>
+            <option value="long">Long</option>
+            <option value="empty">All empty</option>
+          </select>
+        </label>
+        <label>Clips:
+          <select id="clips">
+            <option value="4">4 generated photos</option>
+            <option value="2">2 (slots 1 and 3)</option>
+            <option value="0">none (fallback background)</option>
+          </select>
+        </label>
+        <label>Transition: <select id="transition"></select></label>
+        <label><input id="logo" type="checkbox" checked /> Logo</label>
+        <label><input id="safe" type="checkbox" checked /> Safe-zone overlay (UNVERIFIED margins)</label>
+        <p><button id="check">Check determinism (frame 45, real pixels)</button></p>
+        <div id="check-result"></div>
+      </div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

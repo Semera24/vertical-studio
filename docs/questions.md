@@ -70,3 +70,20 @@ Chosen:
   phone bar 17–25.6 s. The logo appears only on the end card.
 - `zoom-push` and `wipe` currently fall back to a crossfade inside the template.
   Q4's motion library implements them.
+
+## Motion library names and behaviour (Q4)
+
+Chosen:
+- Transition ids: `cut, crossfade, slide-up, slide-down, slide-left,
+  slide-right, zoom-push, wipe`. The manifest field is `transition.id`.
+- A cut switches at the middle of its window.
+- A crossfade keeps A opaque underneath, so nothing shows through.
+- Zoom push: A grows 1.0 → 1.5 and fades out over B, which settles from 1.15 to
+  1.0.
+- Wipe direction defaults to "right".
+- Camera moves use strength 0.12 (zoom 1.0 → 1.12) with `easeInOutSine`. Pans
+  zoom to 1.12 and move the focus from 25% to 75%.
+- Text out (fade, slide off, collapse), whip pan, glitch and shape reveal are
+  not built yet ("part 1" only).
+
+Recommended: review these by eye in `npm run gallery` and tune the numbers there.
