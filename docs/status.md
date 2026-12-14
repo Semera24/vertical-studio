@@ -1,8 +1,13 @@
 # Status
 
-**Resume from:** Q13 (S2 findings and decision gate) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
+**Resume from:** Q14 (media model and probing) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
 
-`npm run check`: 15 test files, **240 tests, all passing**. `npm run build` passed at Q8.
+`npm run check`: 16 test files, **244 tests, all passing**. `npm run build` passed at Q8.
+**Proxy decision (Q13):** proxies are **optional** and used only for clips above 1080p.
+S2 measured a 4K average seek of 83.5 ms (threshold 150 ms) and sequential decode of
+132 fps (threshold 30 fps) on the ZBook with synthetic clips. Thresholds are the user's
+proposal. See docs/s2-findings.md; re-check with real phone clips and on the Mac.
+
 Everything was run on Windows 11 in the Claude desktop app's built-in browser
 (Chromium 156) and Node 26. **Nothing has been run on the Mac yet.**
 
@@ -24,6 +29,7 @@ Everything was run on Windows 11 in the Claude desktop app's built-in browser
 | Q10 safe-zone presets | done | 10 (`safe-zones`) + 3 rewritten (`engine`) | The presets are third-party measurements, not official values: still upload a test video (T4) and look on a phone |
 | Q11 review notes + word-timing fallback | done | 5 (`captions`) | — |
 | Q12 manifest docs + answered questions | done | 4 (`manifest-doc`) + 4 (`text-fit-rules`) | Read docs/manifest.md once for wording; listen to ducking (10–14 dB) on real voice-overs; caption acceptance test with real Amharic clips |
+| Q13 S2 findings + proxy decision | done | 4 (`proxy-policy`) | Run S2 with real phone clips (HEVC and H.264) on both machines; read GPU memory in Chrome's Task Manager on the Mac |
 
 ## Unverified assumptions in the code
 

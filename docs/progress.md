@@ -488,3 +488,9 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 - New dev dependency: `@types/node` — the doc test reads and writes docs/manifest.md with `node:fs`; referenced only from that test file.
 - docs/questions.md: questions 1–5 marked answered with the decisions of 2026-12-15 (universal safe zone by default; ducking tuned by ear within 10–14 dB; the code's schema is the source of truth; text limits by measured width and lines; headlines shrink and never split a word, captions shrink to a minimum then may break between characters).
 - **Behaviour change for answer 5:** `fitText` used to give captions (`wordSplit` + `truncate`) straight to `fitBlock`, which broke a too-wide word at full size. It now tries whole words from maxPx down to minPx first and breaks a word only at minPx. New `tests/text-fit-rules.test.ts` (4). No existing test needed changing.
+
+## Q13. S2 findings and decision gate
+
+- New docs/s2-findings.md: the S2 numbers already recorded (4K seek mean 83.5 ms, p95 130 ms; sequential 132 fps; 1080p seek ~51–54 ms, 226–408 fps; JS heap peak 135–174 MB; decoder/GPU memory not measurable from a page), what they mean for scrubbing, playback and export, and six risks (synthetic 1 s key-frame clips, no Mac run, no HEVC, run-to-run variation, 4K scrub p95 at the line, unknown GPU memory). The S2 page was not re-run: the notes held real numbers.
+- The decision rule is code: `src/media/proxy-policy.ts` (`PROXY_THRESHOLDS` marked as the user's proposal, `decideProxyPolicy`, `isAbove1080p`, `previewUsesProxy`, `CURRENT_PROXY_POLICY`), tested in `tests/proxy-policy.test.ts` (4).
+- Result: **proxies are optional** on this machine and are used only for clips above 1080p, behind a setting. Recorded in docs/status.md.
