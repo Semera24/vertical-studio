@@ -171,3 +171,15 @@ HDR, sometimes variable frame rate), an Android H.264 portrait clip, a photo
 with an EXIF rotation, and a voice memo. Run `npm run media-check` and use
 "Probe your own files". On this ZBook the browser decodes HEVC; on a machine
 that does not, the clip gets the "convert to H.264" message (unit-tested only).
+
+## 14. Proxy size and setting (Q15)
+
+Why it matters: Preview smoothness against proxy build time and disk use.
+
+Chosen: proxies fit inside 720x1280 (1280x720 for landscape), H.264 at
+4 Mbps, a key frame every 0.25 s, rotation baked in, no audio (preview audio
+comes from the original). Only videos above 1080p get one, and only when the
+"use proxies" setting is on, because Q13 found proxies optional on the ZBook
+(`DEFAULT_PROXY_SETTINGS.enabled = false`). Recommended: measure scrubbing on
+the Mac with a real 4K phone clip; if it crosses the Q13 thresholds, turn the
+setting on by default there.

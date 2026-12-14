@@ -21,6 +21,9 @@
     <p><button id="run">Run generated-media check</button> <span id="status"></span></p>
     <p><label>Probe your own files: <input id="files" type="file" multiple accept="video/*,image/*,audio/*" /></label></p>
     <table id="results"><thead><tr><th>File</th><th>Expected</th><th>Result</th><th>Info</th><th>Decodable / message</th><th>Warnings</th></tr></thead><tbody></tbody></table>
+    <h2>Proxy check (Q15)</h2>
+    <p><button id="run-proxy">Run proxy check</button> <span id="proxy-status"></span></p>
+    <pre id="proxy-results"></pre>
     <h2>Codec support on this browser</h2>
     <pre id="codecs"></pre>
     <script type="module" src="./main.ts"></script>

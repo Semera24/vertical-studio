@@ -1,8 +1,8 @@
 # Status
 
-**Resume from:** Q15 (proxy generation) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
+**Resume from:** Q16 (auto-fit and focus point) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
 
-`npm run check`: 17 test files, **266 tests, all passing**. `npm run build` passed at Q8.
+`npm run check`: 18 test files, **274 tests, all passing**. `npm run build` passed at Q8.
 **Proxy decision (Q13):** proxies are **optional** and used only for clips above 1080p.
 S2 measured a 4K average seek of 83.5 ms (threshold 150 ms) and sequential decode of
 132 fps (threshold 30 fps) on the ZBook with synthetic clips. Thresholds are the user's
@@ -31,6 +31,7 @@ Everything was run on Windows 11 in the Claude desktop app's built-in browser
 | Q12 manifest docs + answered questions | done | 4 (`manifest-doc`) + 4 (`text-fit-rules`) | Read docs/manifest.md once for wording; listen to ducking (10–14 dB) on real voice-overs; caption acceptance test with real Amharic clips |
 | Q13 S2 findings + proxy decision | done | 4 (`proxy-policy`) | Run S2 with real phone clips (HEVC and H.264) on both machines; read GPU memory in Chrome's Task Manager on the Mac |
 | Q14 media model + probing | done | 22 (`media-model`); browser check `npm run media-check` 8/8 + OPFS cache PASS | Probe real phone clips (iPhone HEVC/HDR, Android H.264, EXIF-rotated photo) with "Probe your own files"; see the HEVC "convert" message on a machine without HEVC decode (only unit-tested here) |
+| Q15 proxy generation | done | 8 (`proxy`); browser check `npm run media-check` › proxy: 15/15 | Look at a proxy frame next to the original (upright, same framing); time a real 4K phone clip; scrub with proxies on the Mac |
 
 ## Unverified assumptions in the code
 

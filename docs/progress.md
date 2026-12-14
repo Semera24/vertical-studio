@@ -506,3 +506,12 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 - Tests: `tests/media-model.test.ts` (22).
 - Browser check: new page `npm run media-check` (`src/app/media-check/`). Generated files: rotated portrait (640x360 + 90° → 360x640), landscape, dark, 0.5 s, PNG, a text file, a broken MP4, and an HEVC clip encoded on this machine. **8 of 8 passed, OPFS cache round trip PASS.** This Chromium on the ZBook decodes HEVC (Main and Main10 4K report supported), so the "cannot decode HEVC" path is covered only by unit tests.
 - Real phone clips would be much better here: recorded as question 13.
+
+## Q15. Proxy generation (B4 part 2)
+
+- `src/media/proxy-spec.ts` (pure): `PROXY_SPEC` (fit 720x1280, key frame every 0.25 s, 4 Mbps; question 14), `proxySize`, `proxyEntryName` (includes size and key-frame interval), `DEFAULT_PROXY_SETTINGS` (off, because Q13 made proxies optional), and **`chooseSource(item, purpose, settings, policy)`** — the single place that picks proxy or original. Export always gets the original. Also worker message guards.
+- `src/media/proxy.worker.ts`: a module Web Worker that uses Mediabunny's `Conversion` (documented API in the installed 1.66.7 types: `Conversion.init`, `onProgress`, `execute`, `cancel`, `ConversionCanceledError`; WebCodecs decode → resize → H.264 encode). Rotation is baked in (`allowTransformationMetadata: false`), audio discarded. Reports progress, cancels, and returns a clear error when the clip cannot be converted.
+- `src/media/proxy-client.ts`: `generateProxy(item, file, cache, {onProgress, signal})` runs one worker per job, stores the MP4 in the OPFS cache under the item's hash, reuses an existing proxy; `resolveMediaSource` returns the blob to decode (proxy for preview when chosen and ready, otherwise the original, with a note).
+- Tests: `tests/proxy.test.ts` (8).
+- Browser check (`npm run media-check` › "Run proxy check"): a generated 2560x1440 clip with a 90° flag → proxy 720x1280, rotation 0, 3.0 s, H.264, 12 key frames in 90 frames, 222 KB, made in 2.3 s; 92 progress events; the main thread's largest timer gap during the job was 25 ms; second call reused the cache; preview got the proxy and export the original; cancel after the first progress gave "canceled" and left no cache entry. **15 of 15 passed.**
+- Not checked: the proxy's picture was not compared by eye with the original (orientation is checked only through the reported size and rotation).

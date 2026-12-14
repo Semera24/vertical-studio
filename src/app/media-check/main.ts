@@ -207,3 +207,108 @@ document.getElementById('files')?.addEventListener('change', async (event) => {
     show({ name: file.name, expected: '(your file)', pass: null, item });
   }
 });
+
+// ---- Q15 proxy check ----
+
+async function countKeyFrames(blob: Blob): Promise<{ keys: number; packets: number }> {
+  const { Input: In, BlobSource: Src, ALL_FORMATS: F, EncodedPacketSink } = await import('mediabunny');
+  const input = new In({ source: new Src(blob), formats: F });
+  try {
+    const track = await input.getPrimaryVideoTrack();
+    if (!track) return { keys: 0, packets: 0 };
+    const sink = new EncodedPacketSink(track);
+    let keys = 0;
+    let packets = 0;
+    for (let p = await sink.getFirstPacket(); p; p = await sink.getNextPacket(p)) {
+      packets++;
+      if (p.type === 'key') keys++;
+    }
+    return { keys, packets };
+  } finally {
+    input.dispose();
+  }
+}
+
+async function runProxy(): Promise<void> {
+  const { generateProxy, resolveMediaSource } = await import('../../media/proxy-client');
+  const { chooseSource } = await import('../../media/proxy-spec');
+  const status = document.getElementById('proxy-status');
+  const out = document.getElementById('proxy-results');
+  const set = (t: string) => status && (status.textContent = t);
+  const results: Record<string, unknown> = {};
+  const checks: Record<string, boolean> = {};
+  const cache = await openOpfsCache();
+
+  set('Making a 1440x2560 clip stored landscape with a 90° flag…');
+  const file = await makeClip({ name: 'big-rot90.mp4', width: 2560, height: 1440, seconds: 3, rotation: 90, colour: '#3a7bd5', codec: 'avc' });
+  const item = await createMediaItem(file, 'p1', cache);
+  results.source = item.info;
+  await cache.remove(item.hash);
+  const again = await createMediaItem(file, 'p1', cache); // re-store probe after the remove
+
+  // Main-thread responsiveness while the worker runs: largest gap between 16 ms ticks.
+  let last = performance.now();
+  let maxGap = 0;
+  const timer = setInterval(() => {
+    const now = performance.now();
+    maxGap = Math.max(maxGap, now - last);
+    last = now;
+  }, 16);
+  const progress: number[] = [];
+  set('Generating proxy in a worker…');
+  const made = await generateProxy(again, file, cache, { onProgress: (p) => progress.push(p) });
+  clearInterval(timer);
+  results.generate = made;
+  results.progressEvents = progress.length;
+  results.lastProgress = progress.at(-1);
+  results.mainThreadMaxGapMs = Math.round(maxGap);
+  checks.generated = made.ok;
+  checks.progressReported = progress.length > 0;
+  checks.mainThreadResponsive = maxGap < 250;
+
+  if (made.ok) {
+    const blob = await cache.get(again.hash, made.entry);
+    if (blob) {
+      const proxyItem = await createMediaItem(new File([blob], 'proxy.mp4', { type: 'video/mp4' }), 'px', null);
+      const info = proxyItem.info;
+      results.proxy = info;
+      checks.proxySize = !!info && info.kind === 'video' && info.displayWidth === 720 && info.displayHeight === 1280;
+      checks.proxyRotationBaked = !!info && info.kind === 'video' && info.rotation === 0;
+      checks.proxyDuration = !!info && info.kind === 'video' && Math.abs(info.durationS - 3) < 0.1;
+      checks.proxyH264 = !!info && info.kind === 'video' && info.codec === 'avc';
+      const kf = await countKeyFrames(blob);
+      results.keyFrames = kf;
+      checks.keyFrameEveryQuarterSecond = kf.keys >= 11; // 3 s / 0.25 s = 12
+    }
+    const reuse = await generateProxy(again, file, cache);
+    checks.reusedFromCache = reuse.ok && reuse.reused;
+  }
+
+  // One function decides proxy or original.
+  checks.chooseSettingOff = chooseSource(again, 'preview', { enabled: false }).use === 'original';
+  checks.chooseSettingOn = chooseSource(again, 'preview', { enabled: true }).use === 'proxy';
+  const preview = await resolveMediaSource(again, file, 'preview', { enabled: true }, cache);
+  const exportSrc = await resolveMediaSource(again, file, 'export', { enabled: true }, cache);
+  checks.previewGetsProxy = preview.usedProxy && preview.blob !== file;
+  checks.exportGetsOriginal = !exportSrc.usedProxy && exportSrc.blob === file;
+
+  // Cancel: a longer clip, aborted after the first progress event.
+  set('Testing cancel…');
+  const longFile = await makeClip({ name: 'long-rot90.mp4', width: 2560, height: 1440, seconds: 8, rotation: 90, colour: '#8e44ad', codec: 'avc' });
+  const longItem = await createMediaItem(longFile, 'p2', null);
+  await cache.remove(longItem.hash);
+  const abort = new AbortController();
+  const canceled = await generateProxy(longItem, longFile, cache, { signal: abort.signal, onProgress: (p) => p > 0.05 && abort.abort() });
+  results.cancel = canceled;
+  checks.cancelWorks = !canceled.ok && canceled.canceled;
+  const entry = chooseSource(longItem, 'preview', { enabled: true });
+  checks.canceledLeavesNoProxy = entry.use === 'proxy' && !(await cache.has(longItem.hash, entry.entry));
+
+  await cache.remove(again.hash);
+  const failed = Object.entries(checks).filter(([, v]) => !v).map(([k]) => k);
+  set(failed.length === 0 ? `All ${Object.keys(checks).length} proxy checks passed` : `FAILED: ${failed.join(', ')}`);
+  if (out) out.textContent = JSON.stringify({ checks, results }, null, 2);
+  Object.assign(window, { __proxyCheck: { checks, results, failed } });
+}
+
+document.getElementById('run-proxy')?.addEventListener('click', () => void runProxy());
