@@ -1,22 +1,24 @@
 # Status
 
-**Resume from:** Q24 (finish: README, final status table, questions in priority order) in the Q10–Q24 queue. Nothing pushed since 44ffdd1.
+**Resume from:** nothing left in the Q10–Q24 queue (Q24 finished). The next work is under "Not started" below; first answer docs/questions.md from the top. Commits Q10–Q24 are local only: nothing pushed since 44ffdd1.
 
-`npm run check`: 26 test files, **413 tests, all passing**. `npm run build` passed at Q8.
-`npm run test:browser` (Playwright, headless Microsoft Edge 159 already on this PC): **4 tests, all passing**.
+`npm run check`: 26 test files, **413 tests, all passing**. `npm run build` passes (re-run at Q24; only a "chunk larger than 500 kB" warning).
+`npm run test:browser` (Playwright, headless Microsoft Edge 159 already on this PC): **4 tests, all passing** (re-run at Q24).
+`npm run benchmark`: 30 s export in 9.7–10.5 s on the ZBook with generated media (docs/performance.md).
 **Proxy decision (Q13):** proxies are **optional** and used only for clips above 1080p.
 S2 measured a 4K average seek of 83.5 ms (threshold 150 ms) and sequential decode of
 132 fps (threshold 30 fps) on the ZBook with synthetic clips. Thresholds are the user's
 proposal. See docs/s2-findings.md; re-check with real phone clips and on the Mac.
 
-Everything was run on Windows 11 in the Claude desktop app's built-in browser
-(Chromium 156) and Node 26. **Nothing has been run on the Mac yet.**
+Everything was run on Windows 11 (HP ZBook Studio G7) in the Claude desktop app's built-in browser
+(Chromium 156), headless Edge 159 (Playwright) and Node 26. **Nothing has been run on the Mac yet.**
 
 | Task | State | Tests added | What a human still has to check |
 | --- | --- | --- | --- |
 | Task 0 setup | done | — | — |
 | S1 export | done | 6 (`s1-util`) | Run on the Mac; save to a real folder with the picker (not available in the built-in browser) |
 | S2 decode | done | 8 (`s2-util`) | Run on the Mac (8 GB); real phone clips (HEVC, rotation) instead of synthetic ones |
+| S3 audio | done (as Q1) | see Q1 | see Q1 |
 | S4 Amharic text | done | 16 (`s4-layout`, `s4-report`) | Run on the Mac and compare line breaks; an Amharic reader checks the PNG |
 | Q1 S3 audio | done | 16 (`audio-ducking`, `s3-util`) | AAC on the Mac; listen to the MP4 (voice clear, smooth ducking); try real voice and music files |
 | Q2 engine core | done | 47 (`engine`) | Safe-zone numbers are UNVERIFIED placeholders (T4 upload test) |
@@ -41,27 +43,37 @@ Everything was run on Windows 11 in the Claude desktop app's built-in browser
 | Q21 showcase mode | done | 13 (`showcase`: matching rule, missing logo, one photo, no photos, too many, 200-character Amharic name, export spec, Ken Burns in the cafe scene, watermark coverage) + 1 (`editor-store` watermark flag); checked by hand in the built-in browser with generated images | Build a showcase from a real logo and real phone photos and judge the camera moves and the watermark on a phone; time it end to end (F14: under 3 minutes); try the missing-logo / one-photo cases in the browser (only unit-tested) |
 | Q22 three more templates | done | 34 (`templates-q22`: per template a golden draw-call log at fixed frames, three edge cases, safe zone in English, Amharic and the long sample, taste rule, determinism, clip windows; recap length, export length and selection rule) | Judge the three looks by eye in the gallery and with real media; the golden logs only prove the drawing did not change, not that it looks good; try Auto-fill with many real wedding clips |
 | Q23 performance record | done | 5 (`bench-report`: target value, median, slowest run decides, no claim without runs or for a short video, report contents and no Mac claim); `npm run benchmark` run 3 times on the ZBook | Re-run `npm run benchmark` with real phone clips (generated media decode much faster); time a real export in the editor window (headless Edge used the Intel GPU); measure on the Mac (nothing claimed) |
+| Q24 finish | done | — (`npm run check` 413, `npm run test:browser` 4 re-run) | Follow the README from a fresh clone on the Mac; answer docs/questions.md from the top |
 
-## Unverified assumptions in the code
+## Unverified assumptions
 
-Each of these is marked where it lives. None has been checked against reality.
+Each of these is marked where it lives (`DECISION` / `UNVERIFIED` comments or the
+named constant). None has been checked against reality.
 
-1. **Safe-zone presets** (`src/engine/safe-zones.ts`, `SAFE_ZONE_SOURCE`). Third-party measurements of platform templates, recorded 2026-12-15, not official values. The universal preset is the default for every template and caption (decision 2026-12-15); not yet checked by uploading a test video (T4).
-2. **Ducking threshold −40 dBFS, 50 ms lookahead, 200 ms hold** (`DEFAULT_DUCKING` in `src/media/audio-ducking.ts`). Decision 2026-12-15: tuned by ear within 10–14 dB. Only tested with generated tones, never with a real phone voice-over in a noisy room.
-3. **A text measure that matches the browser.** Layout tests use a fake fixed-width font. Real widths were seen only by eye in Chromium on Windows. Line breaks on the Mac may differ (the S4 comparison is still open).
-4. **AAC sync.** +0.1 ms was measured on this machine only. The Mac's AAC encoder may add a different priming delay; the S3 test mode measures it.
-5. **Synthetic media only.** No real phone clip, photo, logo or voice recording has gone through any of this code. Template media are fakes or generated pictures.
-6. **cafe-promo-01 timing** (26 s of clips plus a 4 s end card; a video shorter than its share holds its last frame) and the overlay timings are my choices.
-7. **Caption word timings** are derived from grapheme counts when no provider gives them. This is only an approximation of speech.
-8. **Media hash and warning thresholds** (`src/media/hash.ts`, `WARN` in `src/media/model.ts`): sampled hash for files over 16 MiB; dark below luma 0.15. Questions 11–12.
-9. **Copying a project folder between machines works.** Paths are normalised and Windows-forbidden characters are rejected, but no folder has actually been copied.
+1. **Synthetic media only.** No real phone clip, photo, logo or voice recording has gone through any of this code. Every timing, look and pass/fail result here comes from generated media (question 13).
+2. **Nothing has run on the MacBook M1 (8 GB).** Not the spikes, the editor, the export or the benchmark. Memory, AAC priming, fonts and line breaks may all differ there.
+3. **Safe-zone presets** (`src/engine/safe-zones.ts`, `SAFE_ZONE_SOURCE`). Third-party measurements of platform templates, recorded 2026-12-15, not official values; the universal preset is the default. Not checked by uploading a test video (T4).
+4. **Performance margin** (docs/performance.md, question 23). 30 s in about 10 s with generated clips, in headless Edge that picked the Intel GPU. Real 4K HEVC phone footage will be slower; how much slower is unknown.
+5. **Proxy policy** (`src/media/proxy-policy.ts`, question 14). Proxies only above 1080p, based on S2 numbers (4K seek 83.5 ms, decode 132 fps) from synthetic clips on the ZBook.
+6. **Ducking threshold −40 dBFS, 50 ms lookahead, 200 ms hold** (`DEFAULT_DUCKING` in `src/media/audio-ducking.ts`). Tested only with generated tones. Loudness normalisation (−14 LUFS) is not built.
+7. **AAC sync.** +0.1 ms measured on this machine only.
+8. **A text measure that matches the browser.** Layout tests use a fake fixed-width font. Real widths were seen only by eye in Chromium on Windows.
+9. **Caption word timings** are estimated from grapheme counts when no provider gives them.
+10. **Media hash and warning thresholds** (`src/media/hash.ts`, `WARN` in `src/media/model.ts`, questions 11–12): sampled hash over 16 MiB; dark below luma 0.15.
+11. **Media files are not copied into the project** (question 16). The project stores names and paths; after a reload the operator re-adds files, matched by original name. A renamed file will not re-link.
+12. **Projects and brand kits live in browser storage (OPFS)** (questions 17, 19). Copying a project folder between machines (B9) has not been built or tried; kits do not travel with a project.
+13. **Export chunk size and retry limits** (question 15) and **which startup checks block export, minimum Chromium 120** (question 18) are my choices.
+14. **HEVC decode.** Readable on this ZBook; a machine without it gets a "convert" message that was only unit-tested.
+15. **Template looks and timings** (cafe-promo-01, restaurant-promo-02, event-recap-01, product-closeup-01; questions 6 and 22), the recap length rule (6 s + 2.5 s per clip, 30–45 s), the Auto-fill rule (middle of each clip), the blurred-background fill (48 px, 35 % dim, Q16), the showcase matching rule and the SAMPLE watermark look (question 21). Judged only on generated media; the golden logs prove the drawing is stable, not that it looks good.
+16. **The editor preview has no sound** (question 17); sound is only heard in the exported file.
 
 ## Not started (outside this queue)
 
-B4 proxies and the media pipeline (real `MediaHandle`s), B5–B6
-preview and export of templates, the B7 caption editor UI, B8 loudness and the
-real music library, B9 picked-folder projects (gallery and kits are done in browser storage), B11 the other six templates, text-out animations and the
-remaining v1 transitions (whip pan, glitch, shape reveal).
+- **B7 caption list editor** (the caption model, styles and rendering exist; the editor screen to type captions and set times by key press does not), and the 3-minute Amharic caption acceptance test.
+- **B8**: the real music library (tracks and licences), music and voice-over in the editor, loudness normalisation to −14 LUFS.
+- **B9**: projects as a picked folder that can be copied to another computer (media copied in), brand kits travelling with projects.
+- **B11**: six more launch templates (4 of 10 exist), text-out animations and the remaining v1 transitions (whip pan, glitch, shape reveal).
+- Every check that needs real phone media or the Mac (the last column of the table above).
 
 ## Old tests changed because behaviour legitimately changed
 

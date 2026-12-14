@@ -612,3 +612,10 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 - Tests: `tests/bench-report.test.ts` (5).
 - Question 23 (what this does not prove: real footage, GPU choice, the Mac).
 
+## Q24. Finish
+
+- README.md: setup, how to run the editor (startup checks, gallery and brand kits, editor, export, showcase, test address options), every npm command (check, test:browser, benchmark, dev, gallery, media-check, export-check, spikes S1–S4, docs:manifest, build) and the current folders.
+- docs/status.md: final table for Task 0, S1–S4 and Q1–Q24 (S3 was done as Q1), the full list of unverified assumptions (16), and what is not started (B7 caption editor, B8 music and loudness, B9 folder projects, B11 six templates).
+- docs/questions.md: put in priority order with an "Order to answer" list; question numbers kept as IDs because code comments refer to them; answered questions 1–5 moved to the end. No question text changed.
+- Re-ran `npm run check` (413), `npm run test:browser` (4) and `npm run build` (passes; chunk-size warning only).
+
