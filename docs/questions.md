@@ -226,3 +226,18 @@ one project at a time, autosaved 0.8 s after the last change. Picking a real
 folder and several projects come with B9 (Q20).
 Recommended: add preview audio (an `AudioContext` scheduled from the playhead)
 after v1 if operators ask for it.
+
+## 18. Which startup checks block export (Q19)
+
+Why it matters: Blocking too much stops work; blocking too little gives broken files.
+
+Chosen: export is blocked only by WebCodecs, H.264 encode at 1080x1920 30 fps,
+AAC encode, and the bundled font files (per-file `FontFace.status`). HEVC
+decode, folder access (File System Access), browser storage (OPFS), browser
+name/version and memory only warn. Browsers other than Chrome/Edge/Opera, or
+Chromium older than 120 (`MIN_CHROMIUM`, my choice), get a warning, not a block.
+Memory below 8 GB (`navigator.deviceMemory`) warns. The start screen always
+appears; it can be skipped with `?skipchecks`. Marked in
+`src/app/startup/checks.ts`.
+Recommended: keep; after the Mac test decide whether the start screen should
+skip itself when everything passes.
