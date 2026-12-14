@@ -80,3 +80,62 @@
 
 **Unsure**
 - Whether `prefer-hardware` really uses NVENC (ZBook) or VideoToolbox (Mac). Chrome does not report which encoder it used. The size difference between hardware and software is the only signal.
+
+## 2026-12-14 — Task S2: decode proof
+
+**Changed**
+- `spikes/s2-decode/`: a standalone Vite TypeScript page, started with `npm run spike:s2`.
+  - **Reading API.** Taken from the type definitions installed with Mediabunny 1.66.7 (`node_modules/mediabunny/dist/mediabunny.d.ts`): `Input` with `BlobSource` and `ALL_FORMATS`, `getPrimaryVideoTrack()`, `VideoSampleSink.getSample(t)` and `.samples(start)`, and `VideoSample.toVideoFrame()`. The VideoFrame that `toVideoFrame()` returns has to be closed separately from the sample. The sink uses WebCodecs `VideoDecoder` internally.
+  - **Closing frames.** Every draw goes `getSample` → `toVideoFrame` → `drawImage` → `frame.close()` → `sample.close()`, with the closes in `finally` blocks. The sequential loop does the same for each frame.
+  - **Fill and focus.** The frame is scaled to cover 1080×1920. Container rotation is honoured, since phones store portrait video as landscape pixels plus a 90° rotation. Dragging the picture pans it (grab-and-pan), moving the focus point. The crop stops at the edges, and a dot shows the focus point.
+  - **Scrubbing.** The newest slider position wins. While a frame is decoding, newer requests replace older ones, so the decoder never builds a queue and the last position is always the one shown. The canvas only ever receives complete frames and is never cleared, so it cannot flicker by design.
+  - **Measurements.** 50 seeded random seeks (decode + draw), sequential decode for 5 s of wall time, and a fast-scrub simulation. The simulation sends 120 slider input events 16 ms apart through the same handler a real drag uses, sweeping forward then back. Every drawn frame is checked to be the frame for the time requested.
+  - **Memory.** JS heap readings via `performance.memory` (Chromium only), taken before and after each test plus the peak during it. It shows "not available" where missing.
+  - **Report.** A "Copy report" box like S1's.
+  - **Test clips.** "Make 4K / 1080p test clip" buttons build a synthetic 60 s clip in the browser with the frame number burned in. ffmpeg is not installed, and there was no phone clip to hand. Each clip can be downloaded.
+- `src/util.ts` holds the pure helpers: rotation, cover placement, pan, seeded times, stats and the report. `tests/s2-util.test.ts` has 8 tests, for 14 in total.
+
+**Results on this machine** (Windows 11, Claude desktop built-in browser, Chromium 156, 16 threads)
+
+Test clips, both H.264 at 30 fps with a key frame every 1 s:
+
+| Clip | Size | Open + first frame |
+| --- | --- | --- |
+| 4K: 3840×2160 stored, rotated 90° → 2160×3840, `avc1.640033` | 373 MB (~50 Mbps) | 251 + 86 ms |
+| 1080p: 1920×1080 landscape, `avc1.640032` | 113 MB (~15 Mbps) | 68 + 26 ms |
+
+Measurements. The 4K run had the browser pane on screen. The 1080p clip was run twice; the first run may have had the pane hidden, which slows a page down:
+
+| Measurement | 4K | 1080p run 1 | 1080p run 2 |
+| --- | --- | --- | --- |
+| Random seek, mean / p95 / max | 83.5 / 129.8 / 138.6 ms | 50.5 / 75.5 / 80.1 ms | 53.8 / 75.5 / 221.1 ms |
+| Wrong frames, random seek | 0 of 50 | 0 of 50 | 0 of 50 |
+| Sequential decode + draw | 132 fps | 408 fps | 226 fps |
+| Fast scrub: frames drawn of 120 inputs | 40 | 63 | 24 |
+| Fast scrub latency, mean / p95 | 83.5 / 149.4 ms | 55.7 / 75.1 ms | 96.6 / 138.1 ms |
+| Settle after last input | 155 ms | 44 ms | 53 ms |
+| Wrong frames, fast scrub | 0 | 0 | 0 |
+| JS heap peak during tests | 135 MB | 159 MB | 174 MB |
+
+- **Fast scrubbing.** It lags but is never wrong.
+  - No wrong frames were drawn in any run.
+  - No flicker, because the canvas only gets whole frames.
+  - The picture trails the slider by roughly one seek: about 50–100 ms at 1080p and 80–150 ms at 4K. Intermediate positions are skipped, giving about 7–20 distinct frames per second during a fast drag. When the hand stops, the right frame arrives within about 155 ms.
+  - Visual check: a frame requested at 30.500 s showed "frame 915" (30.5 × 30). A request at 12.345 s showed frame 370 (12.333 s, the frame on screen at that time). The 4K portrait clip shows upright.
+- **Memory.** The JS heap stayed below about 175 MB during tests on both clips. The higher "before loading" figures (238 MB and 760 MB) include the generated test clip itself, which sits in memory because it was made in the page. A real file from disk is read in pieces (`BlobSource` keeps an 8 MiB cache), so it would not count. **Decoder and GPU memory are not visible to the page.** That is the number that matters on the 8 GB Mac; read it from Chrome's Task Manager (Shift+Esc, "GPU Memory" column) during a scrub.
+- **Slow?** Both clips are usable here. 4K scrubbing is noticeably laggy (p95 about 150 ms against 33 ms per frame at 30 fps), while 1080p is fair. The two 1080p runs differed by up to 2× (226 vs 408 fps sequential, 56 vs 97 ms scrub latency). The cause was not established; background throttling while the pane was hidden, or other GPU load, are guesses.
+
+**Proposed fix (not built; the proxy system is B4)**
+- **Main cause.** Each seek decodes from the previous key frame, so seek time grows with resolution and with the distance between key frames. These test clips have a key frame every 1 s. Real phone clips often have longer gaps, so real-world seeks may be slower than measured here.
+- **Fix 1 — proxy (B4).** For clips above 1080p, or with long gaps between key frames, make a 540×960 or 1080×1920 proxy with a key frame every 0.25 s or less, and scrub on it. Seeks should then drop to roughly 10–20 ms. This is an estimate to be measured in B4. Export still reads the original.
+- **Fix 2 — cheap, if needed before B4.** While the slider is moving, show the nearest key frame, which needs only one decode. Decode the exact frame when the hand stops.
+
+**Unfinished / not tested**
+- No real phone footage was tested. iPhones record HEVC by default (often 10-bit HDR, sometimes variable frame rate). The page shows "Browser can decode: NO" if Chrome cannot decode the codec, but HEVC playback on Windows depends on the GPU and was not tested. **Please test with real clips from both phones on both machines.**
+- The Mac was not tested. Memory there is the main open risk.
+- Peak decoder/GPU memory: not measurable from the page (see above).
+- The copy button was not clicked in testing. The report text itself was checked.
+
+**Unsure**
+- Whether `VideoSampleSink.getSample` reuses decoder state for small forward moves or always seeks from the key frame. The latencies suggest it mostly seeks.
+- `isRightFrame` checks Mediabunny's own timestamps (the sample covering the requested time). The burned-in frame number was checked by eye only on a few frames.

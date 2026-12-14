@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "spike:s1": "vite spikes/s1-export"
+    "spike:s1": "vite spikes/s1-export",
+    "spike:s2": "vite spikes/s2-decode"
   },
   "dependencies": {
     "mediabunny": "^1.66.7",
