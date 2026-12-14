@@ -515,3 +515,13 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 - Tests: `tests/proxy.test.ts` (8).
 - Browser check (`npm run media-check` › "Run proxy check"): a generated 2560x1440 clip with a 90° flag → proxy 720x1280, rotation 0, 3.0 s, H.264, 12 key frames in 90 frames, 222 KB, made in 2.3 s; 92 progress events; the main thread's largest timer gap during the job was 25 ms; second call reused the cache; preview got the proxy and export the original; cancel after the first progress gave "canceled" and left no cache entry. **15 of 15 passed.**
 - Not checked: the proxy's picture was not compared by eye with the original (orientation is checked only through the reported size and rotation).
+
+## Q16. Auto-fit and focus point (B4 part 3)
+
+- New `src/engine/autofit.ts` (pure, exported from `src/engine`): `SourceGeometry` (coded size + rotation), `shownSize`, `clampFocus` (NaN → centre), `clampRect`, `planFit(src, {mode, focus, zoom, frame})` → `FitPlan`:
+  - `cover`: a 9:16 crop of the shown picture, placed on the focus point and clamped inside the source; `zoom` > 1 crops further in.
+  - `blur`: the whole picture contained and centred, plus a cover-filled background copy drawn 48 px past every frame edge (so the blur does not pull in dark edges), blurred 48 px and dimmed 35 % (`BLUR_BACKGROUND`, my choice).
+  - `displayRectToCoded` / `codedPointToDisplay` convert between shown and stored pixels for 0/90/180/270; `drawPart` / `drawFitted` draw stored pixels (VideoFrame, ImageBitmap) with the rotation applied through the canvas transform, using only `DrawContext`.
+- Builds on the Q2 `coverSource` / `containRect` in `src/engine/fit.ts` (unchanged).
+- Tests: `tests/autofit.test.ts` (32): landscape, portrait, square, rotated 90/180/270, a 12000x1000 panorama, a 300x8000 strip and a 16x9 tiny source, focus at and beyond the edges (and NaN), zoom, rotation mapping for all four rotations, and an affine fake context that checks every stored pixel lands where the shown picture has it.
+- Not yet used by cafe-promo-01 (it keeps its Q3 drawing); the editor (Q18) and the export (Q17) use `planFit`.
