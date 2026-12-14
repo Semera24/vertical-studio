@@ -1,6 +1,6 @@
 # Status
 
-**Resume from:** Q6 (audio logic).
+**Resume from:** Q7 (project files).
 
 | Task | State | Tests added | What a human still has to check |
 | --- | --- | --- | --- |
@@ -13,3 +13,4 @@
 | Q3 manifest, registry, cafe-promo-01 | done | 28 (`templates`) | Checked by eye in the Q4 gallery with generated photos; still check the layout by eye with real clips, an Amharic headline and a logo; decide the questions in docs/questions.md (manifest fields, timing) |
 | Q4 motion library part 1 + gallery | done | 38 (`motion`) | Judge the motion by eye in `npm run gallery` (taste, timings); try the gallery on the Mac |
 | Q5 captions (no editor UI) | done | 30 (`captions`) | Caption acceptance test (5 Amharic clips, 3 min each) needs the editor UI (B3/B7); judge the five styles by eye in `npm run gallery` |
+| Q6 audio logic | done | 15 (`audio-logic`) | Choose real library tracks and check each licence; loudness normalisation (−14 LUFS) not built; listen to ducking on real voice-overs |

@@ -375,3 +375,23 @@ Measurements. The 4K run had the browser pane on screen. The 1080p clip was run 
 - No editor UI (list view, key-tap screen); that is B3/B7. The 3-minute acceptance test cannot run yet.
 - When a provider's word list does not match the drawn words (for example after a long word is split), highlighting falls back to times derived from the text.
 - Decisions are listed in docs/questions.md.
+
+## Q6. Audio logic
+
+**What changed**
+- `src/media/audio-ducking.ts` (from Q1) is unchanged. Its behaviour now has more tests.
+- `src/media/mix-plan.ts`:
+  - zod schemas for a mix plan and its tracks. Roles are voice, music, clip and effect. A source is a relative file or a clip slot. Each track has start, offset (trim), duration, gain −60..+12 dB, fade in/out, muted (A6) and `duckUnderVoice`.
+  - The ducking settings are limited to 10–14 dB (A4).
+  - `loudnessTargetLufs` defaults to −14. It is not applied yet.
+  - Validation rejects duplicate ids, a track that starts after the video ends, and a voice track that ducks.
+  - Helpers: `trackEndS` (trim to source and video), `trackGainAt` (volume × fades) and `trackGainCurve` (volume × fades × ducking at 5 ms steps, ready for `setValueCurveAtTime`, the same call S3 uses).
+- `src/media/music-library.ts`: library manifest schema. A licence note is required, along with commercial use and attribution text when attribution is required. Paths are normalised and must be relative, and ids are unique. Also `findTracks` (by mood and minimum length) and `IMPORTED_AUDIO_WARNING` (A2).
+- `src/project/paths.ts`: `normaliseRelativePath`. Backslashes become `/` and `.`/`..` are resolved. It rejects drive letters, leading slashes, UNC paths, URLs, paths that escape the folder, and characters Windows forbids. Q7 uses it.
+- Tests (`tests/audio-logic.test.ts`, 15):
+  - ducking: drops by exactly 10, 12 and 14 dB while voice is active (already down at speech start because of lookahead) and recovers to 0 dB; never above 0 dB; with choppy speech, no 5 ms step is faster than the attack/release limits; quiet room noise (about −53 dBFS) does not duck;
+  - mix plan: defaults, rejections, trimming, fades, mute, and a combined curve (−6 dB track → −18 dB under voice → back to −6 dB);
+  - music library: a valid track with a Windows path normalised; missing note, missing licence, non-commercial and missing attribution rejected; absolute and `..` paths rejected; duplicate ids rejected; mood and length search.
+
+**Unfinished / unsure**
+- Loudness normalisation, the real library and its licences, and wiring the mix plan into the preview and export (B8) are not done. See docs/questions.md.

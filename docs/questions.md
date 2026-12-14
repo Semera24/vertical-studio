@@ -109,3 +109,19 @@ Chosen:
 
 Recommended: test with the operator on 5 real Amharic clips (the caption
 acceptance test) and adjust.
+
+## Music library and mix plan (Q6)
+
+Chosen:
+- A library track needs a licence with `name`, `source`, a `note` of at least
+  10 characters, `commercialUse: true`, and attribution text when attribution is
+  required. A track without these is rejected, so it can never be offered.
+- Moods are a fixed list: warm, calm, upbeat, energetic, happy, romantic,
+  serious, inspiring, festive, traditional. Recommended: review it against the
+  10 launch templates.
+- Mix plan ducking depth is limited to 10–14 dB (A4). Volume can be −60 to
+  +12 dB. Fades are linear in amplitude.
+- Loudness normalisation (−14 LUFS, A5) is only a field in the plan. The
+  measurement and gain are not built yet; that is B8.
+- The library folder and the 30 tracks themselves are not chosen yet. That
+  needs a human to pick sources and check licences.
